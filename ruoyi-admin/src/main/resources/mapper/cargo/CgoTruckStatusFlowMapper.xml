@@ -1,0 +1,99 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.cargo.mapper.CgoTruckStatusFlowMapper">
+    
+    <resultMap type="CgoTruckStatusFlow" id="CgoTruckStatusFlowResult">
+        <result property="id" column="id" />
+        <result property="currentStatus" column="current_status" />
+        <result property="nextStatus" column="next_status" />
+        <result property="allowRoleKey" column="allow_role_key" />
+        <result property="createTime" column="create_time" />
+        <result property="updateTime" column="update_time" />
+        <result property="isDeleted" column="is_deleted" />
+    </resultMap>
+
+    <sql id="selectCgoTruckStatusFlowVo">
+        select id, current_status, next_status, allow_role_key, create_time, update_time, is_deleted
+        from cgo_truck_status_flow
+    </sql>
+
+    <select id="selectStatusFlow" resultMap="CgoTruckStatusFlowResult">
+        <include refid="selectCgoTruckStatusFlowVo"/>
+        where current_status = #{currentStatus}
+          and next_status = #{nextStatus}
+          and allow_role_key = #{allowRoleKey}
+          and is_deleted = 0
+        limit 1
+    </select>
+
+    <select id="selectCgoTruckStatusFlowList" parameterType="CgoTruckStatusFlow" resultMap="CgoTruckStatusFlowResult">
+        <include refid="selectCgoTruckStatusFlowVo"/>
+        <where>
+            is_deleted = 0
+            <if test="currentStatus != null and currentStatus != ''">and current_status = #{currentStatus}</if>
+            <if test="nextStatus != null and nextStatus != ''">and next_status = #{nextStatus}</if>
+            <if test="allowRoleKey != null and allowRoleKey != ''">and allow_role_key = #{allowRoleKey}</if>
+        </where>
+        order by id asc
+    </select>
+
+    <select id="selectCgoTruckStatusFlowById" parameterType="int" resultMap="CgoTruckStatusFlowResult">
+        <include refid="selectCgoTruckStatusFlowVo"/>
+        where id = #{id} and is_deleted = 0
+    </select>
+
+    <select id="selectAvailableNextStatus" resultType="String">
+        select distinct next_status
+        from cgo_truck_status_flow
+        where current_status = #{currentStatus}
+          and allow_role_key = #{allowRoleKey}
+          and is_deleted = 0
+        order by next_status asc
+    </select>
+
+    <insert id="insertCgoTruckStatusFlow" parameterType="CgoTruckStatusFlow" useGeneratedKeys="true" keyProperty="id">
+        insert into cgo_truck_status_flow
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="currentStatus != null">current_status,</if>
+            <if test="nextStatus != null">next_status,</if>
+            <if test="allowRoleKey != null">allow_role_key,</if>
+            <if test="isDeleted != null">is_deleted,</if>
+            <if test="createTime != null">create_time,</if>
+            <if test="updateTime != null">update_time,</if>
+        </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="currentStatus != null">#{currentStatus},</if>
+            <if test="nextStatus != null">#{nextStatus},</if>
+            <if test="allowRoleKey != null">#{allowRoleKey},</if>
+            <if test="isDeleted != null">#{isDeleted},</if>
+            <if test="createTime != null">#{createTime},</if>
+            <if test="updateTime != null">#{updateTime},</if>
+        </trim>
+    </insert>
+
+    <update id="updateCgoTruckStatusFlow" parameterType="CgoTruckStatusFlow">
+        update cgo_truck_status_flow
+        <trim prefix="set" suffixOverrides=",">
+            <if test="currentStatus != null">current_status = #{currentStatus},</if>
+            <if test="nextStatus != null">next_status = #{nextStatus},</if>
+            <if test="allowRoleKey != null">allow_role_key = #{allowRoleKey},</if>
+            <if test="isDeleted != null">is_deleted = #{isDeleted},</if>
+            update_time = now()
+        </trim>
+        where id = #{id}
+    </update>
+
+    <update id="deleteCgoTruckStatusFlowById" parameterType="int">
+        update cgo_truck_status_flow set is_deleted = 1, update_time = now() where id = #{id}
+    </update>
+
+    <update id="deleteCgoTruckStatusFlowByIds" parameterType="int">
+        update cgo_truck_status_flow set is_deleted = 1, update_time = now() where id in
+        <foreach collection="array" item="id" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </update>
+</mapper>
+

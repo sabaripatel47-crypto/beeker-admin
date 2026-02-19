@@ -1,0 +1,103 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.cargo.mapper.CgoTruckOrderRequirementMapper">
+    
+    <resultMap type="CgoTruckOrderRequirement" id="CgoTruckOrderRequirementResult">
+        <result property="id"    column="id"    />
+        <result property="truckOrderId"    column="truck_order_id"    />
+        <result property="requirementName"    column="requirement_name"    />
+        <result property="createTime"    column="create_time"    />
+        <result property="updateTime"    column="update_time"    />
+        <result property="isDeleted"    column="is_deleted"    />
+    </resultMap>
+
+    <sql id="selectCgoTruckOrderRequirementVo">
+        select id, truck_order_id, requirement_name, create_time, update_time, is_deleted from cgo_truck_order_requirement
+    </sql>
+
+    <select id="selectCgoTruckOrderRequirementList" parameterType="CgoTruckOrderRequirement" resultMap="CgoTruckOrderRequirementResult">
+        <include refid="selectCgoTruckOrderRequirementVo"/>
+        <where>  
+            <if test="truckOrderId != null  and truckOrderId != ''"> and truck_order_id = #{truckOrderId}</if>
+            <if test="requirementName != null  and requirementName != ''"> and requirement_name like concat('%', #{requirementName}, '%')</if>
+            and is_deleted = 0
+        </where>
+    </select>
+    
+    <select id="selectCgoTruckOrderRequirementById" parameterType="Long" resultMap="CgoTruckOrderRequirementResult">
+        <include refid="selectCgoTruckOrderRequirementVo"/>
+        where id = #{id} and is_deleted = 0
+    </select>
+
+    <select id="selectCgoTruckOrderRequirementByOrderId" parameterType="String" resultMap="CgoTruckOrderRequirementResult">
+        <include refid="selectCgoTruckOrderRequirementVo"/>
+        where truck_order_id = #{truckOrderId} and is_deleted = 0
+    </select>
+
+    <select id="selectCgoTruckOrderRequirementByOrderIds" parameterType="java.util.List" resultMap="CgoTruckOrderRequirementResult">
+        <include refid="selectCgoTruckOrderRequirementVo"/>
+        where is_deleted = 0
+        <if test="list != null and list.size() > 0">
+            and truck_order_id in
+            <foreach item="truckOrderId" collection="list" open="(" separator="," close=")">
+                #{truckOrderId}
+            </foreach>
+        </if>
+    </select>
+        
+    <insert id="insertCgoTruckOrderRequirement" parameterType="CgoTruckOrderRequirement" useGeneratedKeys="true" keyProperty="id">
+        insert into cgo_truck_order_requirement
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="truckOrderId != null and truckOrderId != ''">truck_order_id,</if>
+            <if test="requirementName != null and requirementName != ''">requirement_name,</if>
+            <if test="createTime != null">create_time,</if>
+            <if test="updateTime != null">update_time,</if>
+            <if test="isDeleted != null">is_deleted,</if>
+         </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="truckOrderId != null and truckOrderId != ''">#{truckOrderId},</if>
+            <if test="requirementName != null and requirementName != ''">#{requirementName},</if>
+            <if test="createTime != null">#{createTime},</if>
+            <if test="updateTime != null">#{updateTime},</if>
+            <if test="isDeleted != null">#{isDeleted},</if>
+         </trim>
+    </insert>
+
+    <insert id="batchInsertCgoTruckOrderRequirement" parameterType="java.util.List">
+        insert into cgo_truck_order_requirement(truck_order_id, requirement_name, create_time, is_deleted)
+        values
+        <foreach collection="list" item="item" separator=",">
+            (#{item.truckOrderId}, #{item.requirementName}, now(), 0)
+        </foreach>
+    </insert>
+
+    <update id="updateCgoTruckOrderRequirement" parameterType="CgoTruckOrderRequirement">
+        update cgo_truck_order_requirement
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="truckOrderId != null and truckOrderId != ''">truck_order_id = #{truckOrderId},</if>
+            <if test="requirementName != null and requirementName != ''">requirement_name = #{requirementName},</if>
+            <if test="createTime != null">create_time = #{createTime},</if>
+            <if test="updateTime != null">update_time = #{updateTime},</if>
+            <if test="isDeleted != null">is_deleted = #{isDeleted},</if>
+        </trim>
+        where id = #{id}
+    </update>
+
+    <delete id="deleteCgoTruckOrderRequirementById" parameterType="Long">
+        update cgo_truck_order_requirement set is_deleted = 1 where id = #{id}
+    </delete>
+
+    <delete id="deleteCgoTruckOrderRequirementByIds" parameterType="String">
+        update cgo_truck_order_requirement set is_deleted = 1 where id in 
+        <foreach item="id" collection="array" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </delete>
+
+    <delete id="deleteCgoTruckOrderRequirementByOrderId" parameterType="String">
+        update cgo_truck_order_requirement set is_deleted = 1 where truck_order_id = #{truckOrderId}
+    </delete>
+</mapper>
+

@@ -1,0 +1,130 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.cargo.mapper.CgoBulkAdrDetailMapper">
+    
+    <resultMap type="CgoBulkAdrDetail" id="CgoBulkAdrDetailResult">
+        <result property="id"    column="id"    />
+        <result property="bulkOrderId"    column="bulk_order_id"    />
+        <result property="bulkCargoId"    column="bulk_cargo_id"    />
+        <result property="unNumber"    column="un_number"    />
+        <result property="quantity"    column="quantity"    />
+        <result property="netWeightPerPiece"    column="net_weight_per_piece"    />
+        <result property="grossWeightPerPiece"    column="gross_weight_per_piece"    />
+        <result property="typeOfPackaging"    column="type_of_packaging"    />
+        <result property="exemptedQuantity"    column="exempted_quantity"    />
+        <result property="limitedQuantity"    column="limited_quantity"    />
+        <result property="environmentallyHazardous"    column="environmentally_hazardous"    />
+        <result property="isDeleted"    column="is_deleted"    />
+        <result property="createTime"    column="create_time"    />
+        <result property="updateTime"    column="update_time"    />
+    </resultMap>
+
+    <sql id="selectCgoBulkAdrDetailVo">
+        select id, bulk_order_id, bulk_cargo_id, un_number, quantity, net_weight_per_piece,
+               gross_weight_per_piece, type_of_packaging, exempted_quantity, limited_quantity, 
+               environmentally_hazardous, is_deleted, create_time, update_time 
+        from cgo_bulk_adr_detail
+    </sql>
+
+    <select id="selectCgoBulkAdrDetailList" parameterType="CgoBulkAdrDetail" resultMap="CgoBulkAdrDetailResult">
+        <include refid="selectCgoBulkAdrDetailVo"/>
+        <where>  
+            <if test="bulkOrderId != null  and bulkOrderId != ''"> and bulk_order_id = #{bulkOrderId}</if>
+            <if test="bulkCargoId != null "> and bulk_cargo_id = #{bulkCargoId}</if>
+            <if test="unNumber != null  and unNumber != ''"> and un_number = #{unNumber}</if>
+            <if test="quantity != null "> and quantity = #{quantity}</if>
+            <if test="netWeightPerPiece != null "> and net_weight_per_piece = #{netWeightPerPiece}</if>
+            <if test="grossWeightPerPiece != null "> and gross_weight_per_piece = #{grossWeightPerPiece}</if>
+            <if test="typeOfPackaging != null "> and type_of_packaging = #{typeOfPackaging}</if>
+            <if test="exemptedQuantity != null "> and exempted_quantity = #{exemptedQuantity}</if>
+            <if test="limitedQuantity != null "> and limited_quantity = #{limitedQuantity}</if>
+            <if test="environmentallyHazardous != null "> and environmentally_hazardous = #{environmentallyHazardous}</if>
+            <if test="isDeleted != null "> and is_deleted = #{isDeleted}</if>
+        </where>
+    </select>
+    
+    <select id="selectCgoBulkAdrDetailById" parameterType="Long" resultMap="CgoBulkAdrDetailResult">
+        <include refid="selectCgoBulkAdrDetailVo"/>
+        where id = #{id}
+    </select>
+
+    <select id="selectCgoBulkAdrDetailListByOrderId" parameterType="String" resultMap="CgoBulkAdrDetailResult">
+        <include refid="selectCgoBulkAdrDetailVo"/>
+        where bulk_order_id = #{bulkOrderId} and is_deleted = 0
+    </select>
+
+    <select id="selectCgoBulkAdrDetailListByOrderIds" parameterType="java.util.List" resultMap="CgoBulkAdrDetailResult">
+        <include refid="selectCgoBulkAdrDetailVo"/>
+        where is_deleted = 0
+        <if test="list != null and list.size() > 0">
+            and bulk_order_id in
+            <foreach item="bulkOrderId" collection="list" open="(" separator="," close=")">
+                #{bulkOrderId}
+            </foreach>
+        </if>
+    </select>
+        
+    <insert id="insertCgoBulkAdrDetail" parameterType="CgoBulkAdrDetail" useGeneratedKeys="true" keyProperty="id">
+        insert into cgo_bulk_adr_detail
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="bulkOrderId != null and bulkOrderId != ''">bulk_order_id,</if>
+            <if test="bulkCargoId != null and bulkCargoId != ''">bulk_cargo_id,</if>
+            <if test="unNumber != null and unNumber != ''">un_number,</if>
+            <if test="quantity != null">quantity,</if>
+            <if test="netWeightPerPiece != null">net_weight_per_piece,</if>
+            <if test="grossWeightPerPiece != null">gross_weight_per_piece,</if>
+            <if test="typeOfPackaging != null">type_of_packaging,</if>
+            <if test="exemptedQuantity != null">exempted_quantity,</if>
+            <if test="limitedQuantity != null">limited_quantity,</if>
+            <if test="environmentallyHazardous != null">environmentally_hazardous,</if>
+            <if test="isDeleted != null">is_deleted,</if>
+            create_time
+        </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="bulkOrderId != null and bulkOrderId != ''">#{bulkOrderId},</if>
+            <if test="bulkCargoId != null and bulkCargoId != ''">#{bulkCargoId},</if>
+            <if test="unNumber != null and unNumber != ''">#{unNumber},</if>
+            <if test="quantity != null">#{quantity},</if>
+            <if test="netWeightPerPiece != null">#{netWeightPerPiece},</if>
+            <if test="grossWeightPerPiece != null">#{grossWeightPerPiece},</if>
+            <if test="typeOfPackaging != null">#{typeOfPackaging},</if>
+            <if test="exemptedQuantity != null">#{exemptedQuantity},</if>
+            <if test="limitedQuantity != null">#{limitedQuantity},</if>
+            <if test="environmentallyHazardous != null">#{environmentallyHazardous},</if>
+            <if test="isDeleted != null">#{isDeleted},</if>
+            now()
+        </trim>
+    </insert>
+
+    <update id="updateCgoBulkAdrDetail" parameterType="CgoBulkAdrDetail">
+        update cgo_bulk_adr_detail
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="bulkOrderId != null and bulkOrderId != ''">bulk_order_id = #{bulkOrderId},</if>
+            <if test="bulkCargoId != null and bulkCargoId != ''">bulk_cargo_id = #{bulkCargoId},</if>
+            <if test="unNumber != null and unNumber != ''">un_number = #{unNumber},</if>
+            <if test="quantity != null">quanyity = #{quantity},</if>
+            <if test="netWeightPerPiece != null">net_weight_per_piece = #{netWeightPerPiece},</if>
+            <if test="grossWeightPerPiece != null">gross_weight_per_piece = #{grossWeightPerPiece},</if>
+            <if test="typeOfPackaging != null">type_of_packaging = #{typeOfPackaging},</if>
+            <if test="exemptedQuantity != null">exempted_quantity = #{exemptedQuantity},</if>
+            <if test="limitedQuantity != null">limited_quantity = #{limitedQuantity},</if>
+            <if test="environmentallyHazardous != null">environmentally_hazardous = #{environmentallyHazardous},</if>
+            <if test="isDeleted != null">is_deleted = #{isDeleted},</if>
+            update_time = now()
+        </trim>
+        where id = #{id}
+    </update>
+
+    <delete id="deleteCgoBulkAdrDetailById" parameterType="Long">
+        update cgo_bulk_adr_detail set is_deleted = 1 where id = #{id}
+    </delete>
+
+    <delete id="deleteCgoBulkAdrDetailByIds" parameterType="String">
+        update cgo_bulk_adr_detail set is_deleted = 1 where id in 
+        <foreach item="id" collection="array" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </delete>
+</mapper>

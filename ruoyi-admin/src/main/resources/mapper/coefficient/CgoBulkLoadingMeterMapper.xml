@@ -1,0 +1,94 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.cargo.mapper.CgoBulkLoadingMeterMapper">
+    
+    <resultMap type="CgoBulkLoadingMeter" id="CgoBulkLoadingMeterResult">
+        <result property="id"    column="id"    />
+        <result property="loadingMeter"    column="loading_meter"    />
+        <result property="extraPriceRatio"    column="extra_price_ratio"    />
+        <result property="isDeleted"    column="is_deleted"    />
+        <result property="createTime"    column="create_time"    />
+        <result property="updateTime"    column="update_time"    />
+    </resultMap>
+
+    <sql id="selectCgoBulkLoadingMeterVo">
+        select id, loading_meter, extra_price_ratio, is_deleted, create_time, update_time 
+        from cgo_bulk_loading_meter
+    </sql>
+
+    <select id="selectCgoBulkLoadingMeterList" parameterType="CgoBulkLoadingMeter" resultMap="CgoBulkLoadingMeterResult">
+        <include refid="selectCgoBulkLoadingMeterVo"/>
+        <where>
+            is_deleted = 0
+            <if test="loadingMeter != null"> and loading_meter = #{loadingMeter}</if>
+        </where>
+        order by loading_meter asc
+    </select>
+    
+    <select id="selectCgoBulkLoadingMeterById" parameterType="Long" resultMap="CgoBulkLoadingMeterResult">
+        <include refid="selectCgoBulkLoadingMeterVo"/>
+        where id = #{id} and is_deleted = 0
+    </select>
+
+    <select id="selectExtraPriceRatioByLoadingMeter" parameterType="Double" resultType="BigDecimal">
+        select sum(extra_price_ratio) 
+        from cgo_bulk_loading_meter 
+        where is_deleted = 0 
+        and loading_meter &lt;= (
+            select min(loading_meter) 
+            from cgo_bulk_loading_meter 
+            where is_deleted = 0 
+            and loading_meter &gt; #{loadingMeter}
+        )
+    </select>
+
+    <select id="selectMaxLoadingMeter" resultType="double">
+        select max(loading_meter) from cgo_bulk_loading_meter where is_deleted = 0
+    </select>
+
+    <select id="selectAllValidCgoBulkLoadingMeter" resultMap="CgoBulkLoadingMeterResult">
+        <include refid="selectCgoBulkLoadingMeterVo"/>
+        where is_deleted = 0
+        order by loading_meter asc
+    </select>
+        
+    <insert id="insertCgoBulkLoadingMeter" parameterType="CgoBulkLoadingMeter" useGeneratedKeys="true" keyProperty="id">
+        insert into cgo_bulk_loading_meter
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="loadingMeter != null">loading_meter,</if>
+            <if test="extraPriceRatio != null or extraPriceRatio == 0">extra_price_ratio,</if>
+            <if test="isDeleted != null">is_deleted,</if>
+            create_time
+        </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="loadingMeter != null">#{loadingMeter},</if>
+            <if test="extraPriceRatio != null or extraPriceRatio == 0">#{extraPriceRatio},</if>
+            <if test="isDeleted != null">#{isDeleted},</if>
+            now()
+        </trim>
+    </insert>
+
+    <update id="updateCgoBulkLoadingMeter" parameterType="CgoBulkLoadingMeter">
+        update cgo_bulk_loading_meter
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="loadingMeter != null">loading_meter = #{loadingMeter},</if>
+            <if test="extraPriceRatio != null or extraPriceRatio == 0">extra_price_ratio = #{extraPriceRatio},</if>
+            <if test="isDeleted != null">is_deleted = #{isDeleted},</if>
+            update_time = now()
+        </trim>
+        where id = #{id}
+    </update>
+
+    <delete id="deleteCgoBulkLoadingMeterById" parameterType="Long">
+        update cgo_bulk_loading_meter set is_deleted = 1 where id = #{id}
+    </delete>
+
+    <delete id="deleteCgoBulkLoadingMeterByIds" parameterType="String">
+        update cgo_bulk_loading_meter set is_deleted = 1 where id in 
+        <foreach item="id" collection="array" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </delete>
+</mapper>

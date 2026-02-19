@@ -1,0 +1,86 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.cargo.mapper.CgoTruckCountryMapper">
+    
+    <resultMap type="CgoTruckCountry" id="CgoTruckCountryResult">
+        <result property="id"    column="id"    />
+        <result property="countryName"    column="country_name"    />
+        <result property="englishName"    column="english_name"    />
+        <result property="createTime"    column="create_time"    />
+        <result property="updateTime"    column="update_time"    />
+        <result property="isDeleted"    column="is_deleted"    />
+    </resultMap>
+
+    <sql id="selectCgoTruckCountryVo">
+        select 
+            t.id, 
+            t.country_name, 
+            t.english_name, 
+            t.create_time, 
+            t.update_time, 
+            t.is_deleted 
+        from cgo_truck_country t
+    </sql>
+
+    <select id="selectCgoTruckCountryList" parameterType="CgoTruckCountry" resultMap="CgoTruckCountryResult">
+        <include refid="selectCgoTruckCountryVo"/>
+        <where>
+            t.is_deleted = 0
+            <if test="countryName != null and countryName != ''"> and t.country_name like concat('%', #{countryName}, '%')</if>
+            <if test="englishName != null and englishName != ''"> and t.english_name like concat('%', #{englishName}, '%')</if>
+        </where>
+    </select>
+    
+    <select id="selectCgoTruckCountryById" parameterType="Long" resultMap="CgoTruckCountryResult">
+        <include refid="selectCgoTruckCountryVo"/>
+        where t.id = #{id} and t.is_deleted = 0
+    </select>
+
+    <select id="selectCgoTruckCountryByCountryName" parameterType="String" resultMap="CgoTruckCountryResult">
+        <include refid="selectCgoTruckCountryVo"/>
+        where t.country_name = #{countryName} and t.is_deleted = 0
+    </select>
+
+    <insert id="insertCgoTruckCountry" parameterType="CgoTruckCountry" useGeneratedKeys="true" keyProperty="id">
+        insert into cgo_truck_country
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="countryName != null and countryName != ''">country_name,</if>
+            <if test="englishName != null and englishName != ''">english_name,</if>
+            <if test="createTime != null">create_time,</if>
+            <if test="updateTime != null">update_time,</if>
+            <if test="isDeleted != null">is_deleted,</if>
+         </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="countryName != null and countryName != ''">#{countryName},</if>
+            <if test="englishName != null and englishName != ''">#{englishName},</if>
+            <if test="createTime != null">#{createTime},</if>
+            <if test="updateTime != null">#{updateTime},</if>
+            <if test="isDeleted != null">#{isDeleted},</if>
+         </trim>
+    </insert>
+
+    <update id="updateCgoTruckCountry" parameterType="CgoTruckCountry">
+        update cgo_truck_country
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="countryName != null and countryName != ''">country_name = #{countryName},</if>
+            <if test="englishName != null and englishName != ''">english_name = #{englishName},</if>
+            <if test="createTime != null">create_time = #{createTime},</if>
+            <if test="updateTime != null">update_time = #{updateTime},</if>
+            <if test="isDeleted != null">is_deleted = #{isDeleted},</if>
+        </trim>
+        where id = #{id}
+    </update>
+
+    <update id="deleteCgoTruckCountryById" parameterType="Long">
+        update cgo_truck_country set is_deleted = 1 where id = #{id}
+    </update>
+
+    <update id="deleteCgoTruckCountryByIds" parameterType="String">
+        update cgo_truck_country set is_deleted = 1 where id in
+        <foreach item="id" collection="array" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </update>
+</mapper>

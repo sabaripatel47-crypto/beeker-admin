@@ -1,0 +1,79 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.cargo.mapper.CgoRequirementsTypeMapper">
+    
+    <resultMap type="CgoRequirementsType" id="CgoRequirementsTypeResult">
+        <result property="id"    column="id"    />
+        <result property="requirementEnglish"    column="requirement_english"    />
+        <result property="requirementName"    column="requirement_name"    />
+        <result property="requirementExplain"    column="requirement_explain"    />
+        <result property="createTime"    column="create_time"    />
+        <result property="updateTime"    column="update_time"    />
+        <result property="isDeleted"    column="is_deleted"    />
+    </resultMap>
+
+    <sql id="selectCgoRequirementsTypeVo">
+        select id, requirement_english, requirement_name, requirement_explain, create_time, update_time, is_deleted from cgo_requirements_type
+    </sql>
+
+    <select id="selectCgoRequirementsTypeList" parameterType="CgoRequirementsType" resultMap="CgoRequirementsTypeResult">
+        <include refid="selectCgoRequirementsTypeVo"/>
+        <where>  
+            <if test="requirementEnglish != null  and requirementEnglish != ''"> and requirement_english like concat('%', #{requirementEnglish}, '%')</if>
+            <if test="requirementName != null  and requirementName != ''"> and requirement_name like concat('%', #{requirementName}, '%')</if>
+            <if test="requirementExplain != null  and requirementExplain != ''"> and requirement_explain like concat('%', #{requirementExplain}, '%')</if>
+            <if test="isDeleted != null "> and is_deleted = #{isDeleted}</if>
+        </where>
+    </select>
+    
+    <select id="selectCgoRequirementsTypeById" parameterType="Long" resultMap="CgoRequirementsTypeResult">
+        <include refid="selectCgoRequirementsTypeVo"/>
+        where id = #{id}
+    </select>
+        
+    <insert id="insertCgoRequirementsType" parameterType="CgoRequirementsType" useGeneratedKeys="true" keyProperty="id">
+        insert into cgo_requirements_type
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="requirementEnglish != null and requirementEnglish != ''">requirement_english,</if>
+            <if test="requirementName != null and requirementName != ''">requirement_name,</if>
+            <if test="requirementExplain != null and requirementExplain != ''">requirement_explain,</if>
+            <if test="createTime != null">create_time,</if>
+            <if test="updateTime != null">update_time,</if>
+            <if test="isDeleted != null">is_deleted,</if>
+         </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="requirementEnglish != null and requirementEnglish != ''">#{requirementEnglish},</if>
+            <if test="requirementName != null and requirementName != ''">#{requirementName},</if>
+            <if test="requirementExplain != null and requirementExplain != ''">#{requirementExplain},</if>
+            <if test="createTime != null">#{createTime},</if>
+            <if test="updateTime != null">#{updateTime},</if>
+            <if test="isDeleted != null">#{isDeleted},</if>
+         </trim>
+    </insert>
+
+    <update id="updateCgoRequirementsType" parameterType="CgoRequirementsType">
+        update cgo_requirements_type
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="requirementEnglish != null and requirementEnglish != ''">requirement_english = #{requirementEnglish},</if>
+            <if test="requirementName != null and requirementName != ''">requirement_name = #{requirementName},</if>
+            <if test="requirementExplain != null and requirementExplain != ''">requirement_explain = #{requirementExplain},</if>
+            <if test="createTime != null">create_time = #{createTime},</if>
+            <if test="updateTime != null">update_time = #{updateTime},</if>
+            <if test="isDeleted != null">is_deleted = #{isDeleted},</if>
+        </trim>
+        where id = #{id}
+    </update>
+
+    <delete id="deleteCgoRequirementsTypeById" parameterType="Long">
+        delete from cgo_requirements_type where id = #{id}
+    </delete>
+
+    <delete id="deleteCgoRequirementsTypeByIds" parameterType="String">
+        delete from cgo_requirements_type where id in 
+        <foreach item="id" collection="array" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </delete>
+</mapper>

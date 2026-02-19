@@ -1,0 +1,89 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.cargo.mapper.CgoBulkProfitCoefficientMapper">
+    
+    <resultMap type="CgoBulkProfitCoefficient" id="CgoBulkProfitCoefficientResult">
+        <result property="id"    column="id"    />
+        <result property="leftIntervalValue"    column="left_interval_value"    />
+        <result property="rightIntervalValue"    column="right_interval_value"    />
+        <result property="profitCoefficient"    column="profit_coefficient"    />
+        <result property="isDeleted"    column="is_deleted"    />
+        <result property="createTime"    column="create_time"    />
+        <result property="updateTime"    column="update_time"    />
+    </resultMap>
+
+    <sql id="selectCgoBulkProfitCoefficientVo">
+        select id, left_interval_value, right_interval_value, profit_coefficient, is_deleted, create_time, update_time
+        from cgo_bulk_profit_coefficient
+    </sql>
+
+    <select id="selectCgoBulkProfitCoefficientList" parameterType="CgoBulkProfitCoefficient" resultMap="CgoBulkProfitCoefficientResult">
+        <include refid="selectCgoBulkProfitCoefficientVo"/>
+        <where>
+            is_deleted = 0
+        </where>
+        order by left_interval_value asc
+    </select>
+    
+    <select id="selectCgoBulkProfitCoefficientById" parameterType="Long" resultMap="CgoBulkProfitCoefficientResult">
+        <include refid="selectCgoBulkProfitCoefficientVo"/>
+        where id = #{id} and is_deleted = 0
+    </select>
+
+    <select id="selectCgoBulkProfitCoefficientByDistance" parameterType="Double" resultMap="CgoBulkProfitCoefficientResult">
+        <include refid="selectCgoBulkProfitCoefficientVo"/>
+        where is_deleted = 0
+        and left_interval_value &lt;= #{distance} and right_interval_value &gt;= #{distance}
+        limit 1
+    </select>
+
+    <select id="selectAllValidCgoBulkProfitCoefficient" resultMap="CgoBulkProfitCoefficientResult">
+        <include refid="selectCgoBulkProfitCoefficientVo"/>
+        where is_deleted = 0
+        order by left_interval_value asc
+    </select>
+        
+    <insert id="insertCgoBulkProfitCoefficient" parameterType="CgoBulkProfitCoefficient" useGeneratedKeys="true" keyProperty="id">
+        insert into cgo_bulk_profit_coefficient
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="leftIntervalValue != null">left_interval_value,</if>
+            <if test="rightIntervalValue != null">right_interval_value,</if>
+            <if test="profitCoefficient != null">profit_coefficient,</if>
+            <if test="isDeleted != null">is_deleted,</if>
+            create_time
+        </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="leftIntervalValue != null">#{leftIntervalValue},</if>
+            <if test="rightIntervalValue != null">#{rightIntervalValue},</if>
+            <if test="profitCoefficient != null">#{profitCoefficient},</if>
+            <if test="isDeleted != null">#{isDeleted},</if>
+            now()
+        </trim>
+    </insert>
+
+    <update id="updateCgoBulkProfitCoefficient" parameterType="CgoBulkProfitCoefficient">
+        update cgo_bulk_profit_coefficient
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="leftIntervalValue != null">left_interval_value = #{leftIntervalValue},</if>
+            <if test="rightIntervalValue != null">right_interval_value = #{rightIntervalValue},</if>
+            <if test="profitCoefficient != null">profit_coefficient = #{profitCoefficient},</if>
+            <if test="isDeleted != null">is_deleted = #{isDeleted},</if>
+            update_time = now()
+        </trim>
+        where id = #{id}
+    </update>
+
+    <delete id="deleteCgoBulkProfitCoefficientById" parameterType="Long">
+        update cgo_bulk_profit_coefficient set is_deleted = 1 where id = #{id}
+    </delete>
+
+    <delete id="deleteCgoBulkProfitCoefficientByIds" parameterType="String">
+        update cgo_bulk_profit_coefficient set is_deleted = 1 where id in 
+        <foreach item="id" collection="array" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </delete>
+</mapper>
+

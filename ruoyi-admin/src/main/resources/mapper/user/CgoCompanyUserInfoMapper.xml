@@ -1,0 +1,220 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.user.mapper.CgoCompanyUserInfoMapper">
+    
+    <resultMap type="CgoCompanyUserInfo" id="CgoCompanyUserInfoResult">
+        <result property="id"    column="id"    />
+        <result property="companyId"    column="company_id"    />
+        <result property="email"    column="email"    />
+        <result property="password"    column="password"    />
+        <result property="name"    column="name"    />
+        <result property="phone"    column="phone"    />
+        <result property="apartment"    column="apartment"    />
+        <result property="userName"    column="user_name"    />
+        <result property="position"    column="position"    />
+        <result property="isDeleted"    column="is_deleted"    />
+        <result property="status"    column="status"    />
+        <result property="createTime"    column="create_time"    />
+        <result property="updateTime"    column="update_time"    />
+    </resultMap>
+
+    <resultMap type="CgoCompanyUserInfo" id="CgoCompanyUserInfoWithCompanyResult" extends="CgoCompanyUserInfoResult">
+        <association property="companyInfo" javaType="CgoCompanyInfo">
+            <result property="id" column="company_info_id"/>
+            <result property="header" column="company_info_header"/>
+            <result property="companyName" column="company_info_company_name"/>
+            <result property="contactEmail" column="company_info_contact_email"/>
+            <result property="companyPhoneNumber" column="company_info_company_phone_number"/>
+            <result property="financeEmail" column="company_info_finance_email"/>
+            <result property="companyLocation" column="company_info_company_location"/>
+            <result property="locationDetail" column="company_info_location_detail"/>
+            <result property="industryType" column="company_info_industry_type"/>
+            <result property="industryTypeInfo" column="company_info_industry_type_info"/>
+            <result property="paymentDays" column="company_info_payment_days"/>
+            <result property="creditLine" column="company_info_credit_line"/>
+            <result property="utilizedCreditLine" column="company_info_utilized_credit_line"/>
+            <result property="remainingCreditLine" column="company_info_remaining_credit_line"/>
+            <result property="fixedPrice" column="company_info_fixed_price"/>
+            <result property="clientRating" column="company_info_client_rating"/>
+            <result property="isApi" column="company_info_is_api"/>
+            <result property="isDeleted" column="company_info_is_deleted"/>
+            <result property="createTime" column="company_info_create_time"/>
+            <result property="updateTime" column="company_info_update_time"/>
+        </association>
+    </resultMap>
+
+    <sql id="selectCgoCompanyUserInfoVo">
+        select id, company_id, email, password, name, phone, apartment, user_name, position, is_deleted, create_time, update_time from cgo_company_user_info
+    </sql>
+
+    <select id="selectCgoCompanyUserInfoList" parameterType="CgoCompanyUserInfo" resultMap="CgoCompanyUserInfoResult">
+        <include refid="selectCgoCompanyUserInfoVo"/>
+        <where>  
+            is_deleted = 0
+            <if test="companyId != null "> and company_id = #{companyId}</if>
+            <if test="email != null  and email != ''"> and email = #{email}</if>
+            <if test="name != null  and name != ''"> and name like concat('%', #{name}, '%')</if>
+            <if test="phone != null  and phone != ''"> and phone = #{phone}</if>
+            <if test="apartment != null  and apartment != ''"> and apartment = #{apartment}</if>
+            <if test="userName != null  and userName != ''"> and user_name like concat('%', #{userName}, '%')</if>
+            <if test="position != null  and position != ''"> and position = #{position}</if>
+        </where>
+        order by create_time desc
+    </select>
+    
+    <select id="selectCgoCompanyUserInfoById" parameterType="Long" resultMap="CgoCompanyUserInfoWithCompanyResult">
+        select 
+            u.id, u.company_id, u.email, u.password, u.name, u.phone, u.apartment,
+            u.user_name, u.position, u.is_deleted, u.create_time, u.update_time,
+            su.status,
+            c.id as company_info_id, c.header as company_info_header,
+            c.company_name as company_info_company_name, c.contact_email as company_info_contact_email,
+            c.company_phone_number as company_info_company_phone_number, c.finance_email as company_info_finance_email,
+            c.company_location as company_info_company_location, c.location_detail as company_info_location_detail,
+            c.industry_type as company_info_industry_type, c.industry_type_info as company_info_industry_type_info,
+            c.payment_days as company_info_payment_days, c.credit_line as company_info_credit_line,
+            c.utilized_credit_line as company_info_utilized_credit_line, c.remaining_credit_line as company_info_remaining_credit_line,
+            c.fixed_price as company_info_fixed_price, c.client_rating as company_info_client_rating,
+            c.is_api as company_info_is_api, c.is_deleted as company_info_is_deleted,
+            c.create_time as company_info_create_time, c.update_time as company_info_update_time
+        from cgo_company_user_info u
+        left join cgo_company_info c on u.company_id = c.id and c.is_deleted = 0
+        left join sys_user su on u.email = su.user_name
+        where u.id = #{id} and u.is_deleted = 0
+    </select>
+
+    <select id="selectCgoCompanyUserInfoByUserId" parameterType="String" resultMap="CgoCompanyUserInfoResult">
+        <include refid="selectCgoCompanyUserInfoVo"/>
+        where user_id = #{userId} and is_deleted = 0
+    </select>
+
+    <select id="selectCgoCompanyUserInfoByEmail" parameterType="String" resultMap="CgoCompanyUserInfoResult">
+        <include refid="selectCgoCompanyUserInfoVo"/>
+        where email = #{email} and is_deleted = 0
+    </select>
+
+    <select id="selectCgoCompanyUserInfoByUserName" parameterType="String" resultMap="CgoCompanyUserInfoResult">
+        <include refid="selectCgoCompanyUserInfoVo"/>
+        where email = #{userName} and is_deleted = 0
+    </select>
+
+    <select id="selectCgoCompanyUserInfoListByCompanyId" parameterType="String" resultMap="CgoCompanyUserInfoResult">
+        <include refid="selectCgoCompanyUserInfoVo"/>
+        where company_id = #{companyId} and is_deleted = 0
+    </select>
+        
+    <insert id="insertCgoCompanyUserInfo" parameterType="CgoCompanyUserInfo" useGeneratedKeys="true" keyProperty="id">
+        insert into cgo_company_user_info
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="companyId != null">company_id,</if>
+            <if test="email != null and email != ''">email,</if>
+            <if test="password != null and password != ''">password,</if>
+            <if test="name != null and name != ''">name,</if>
+            <if test="phone != null and phone != ''">phone,</if>
+            <if test="apartment != null and apartment != ''">apartment,</if>
+            <if test="userName != null and userName != ''">user_name,</if>
+            <if test="position != null and position != ''">position,</if>
+            <if test="isDeleted != null">is_deleted,</if>
+            <if test="createTime != null">create_time,</if>
+            <if test="updateTime != null">update_time,</if>
+         </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="companyId != null">#{companyId},</if>
+            <if test="email != null and email != ''">#{email},</if>
+            <if test="password != null and password != ''">#{password},</if>
+            <if test="name != null and name != ''">#{name},</if>
+            <if test="phone != null and phone != ''">#{phone},</if>
+            <if test="apartment != null and apartment != ''">#{apartment},</if>
+            <if test="userName != null and userName != ''">#{userName},</if>
+            <if test="position != null and position != ''">#{position},</if>
+            <if test="isDeleted != null">#{isDeleted},</if>
+            <if test="createTime != null">#{createTime},</if>
+            <if test="updateTime != null">#{updateTime},</if>
+         </trim>
+    </insert>
+
+    <update id="updateCgoCompanyUserInfo" parameterType="CgoCompanyUserInfo">
+        update cgo_company_user_info
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="companyId != null">company_id = #{companyId},</if>
+            <if test="email != null and email != ''">email = #{email},</if>
+            <if test="password != null and password != ''">password = #{password},</if>
+            <if test="name != null and name != ''">name = #{name},</if>
+            <if test="phone != null and phone != ''">phone = #{phone},</if>
+            <if test="apartment != null and apartment != ''">apartment = #{apartment},</if>
+            <if test="userName != null and userName != ''">user_name = #{userName},</if>
+            <if test="position != null and position != ''">position = #{position},</if>
+            <if test="isDeleted != null">is_deleted = #{isDeleted},</if>
+            <if test="createTime != null">create_time = #{createTime},</if>
+            <if test="updateTime != null">update_time = #{updateTime},</if>
+        </trim>
+        <where>
+            <if test="id != null">id = #{id}</if>
+        </where>
+    </update>
+
+    <update id="deleteCgoCompanyUserInfoById" parameterType="Long">
+        update cgo_company_user_info set is_deleted = 1 where id = #{id}
+    </update>
+
+    <update id="deleteCgoCompanyUserInfoByIds" parameterType="String">
+        update cgo_company_user_info set is_deleted = 1 where id in 
+        <foreach item="id" collection="array" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </update>
+
+    <!-- 根据系统用户状态查询待审核用户列表 -->
+    <select id="selectPendingAuditUsersBySysUserStatus" resultMap="CgoCompanyUserInfoResult">
+        SELECT 
+            c.id, c.company_id, c.email, c.password, c.name, c.phone,
+            c.apartment, c.user_name, c.position, c.is_deleted, c.create_time, c.update_time
+        FROM cgo_company_user_info c
+        INNER JOIN sys_user s ON c.email = s.user_name
+        WHERE s.status = '2' AND c.is_deleted = 0
+        ORDER BY c.create_time DESC
+    </select>
+
+    <!-- 模糊搜索用户 -->
+    <select id="searchUsersByKeyword" parameterType="String" resultMap="CgoCompanyUserInfoWithCompanyResult">
+        select 
+            u.id, u.company_id, u.email, u.password, u.name, u.phone, u.apartment,
+            u.user_name, u.position, u.is_deleted, u.create_time, u.update_time,
+            su.status,
+            c.id as company_info_id, c.header as company_info_header,
+            c.company_name as company_info_company_name, c.contact_email as company_info_contact_email,
+            c.company_phone_number as company_info_company_phone_number, c.finance_email as company_info_finance_email,
+            c.company_location as company_info_company_location, c.location_detail as company_info_location_detail,
+            c.industry_type as company_info_industry_type, c.industry_type_info as company_info_industry_type_info,
+            c.payment_days as company_info_payment_days, c.credit_line as company_info_credit_line,
+            c.utilized_credit_line as company_info_utilized_credit_line, c.remaining_credit_line as company_info_remaining_credit_line,
+            c.fixed_price as company_info_fixed_price, c.client_rating as company_info_client_rating,
+            c.is_api as company_info_is_api, c.is_deleted as company_info_is_deleted,
+            c.create_time as company_info_create_time, c.update_time as company_info_update_time
+        from cgo_company_user_info u
+        left join cgo_company_info c on u.company_id = c.id and c.is_deleted = 0
+        left join sys_user su on u.email = su.user_name
+        where u.is_deleted = 0
+        <if test="keyword != null and keyword != ''">
+            and (
+                u.name like concat('%', #{keyword}, '%')
+                or u.email like concat('%', #{keyword}, '%')
+                or u.phone like concat('%', #{keyword}, '%')
+            )
+        </if>
+        order by u.create_time desc
+    </select>
+
+    <!-- 批量查询sys_user表中的status字段 -->
+    <select id="selectSysUserStatusByEmails" resultType="java.util.HashMap">
+        select user_name as email, status
+        from sys_user
+        where user_name in
+        <foreach collection="emails" item="email" open="(" separator="," close=")">
+            #{email}
+        </foreach>
+        and del_flag = '0'
+    </select>
+</mapper>

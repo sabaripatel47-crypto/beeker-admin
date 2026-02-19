@@ -1,0 +1,201 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.cargo.mapper.CgoProjectOrderInfoMapper">
+    
+    <resultMap type="CgoProjectOrderInfo" id="CgoProjectOrderInfoResult">
+        <result property="id"    column="id"    />
+        <result property="customerId"    column="customer_id"    />
+        <result property="projectOrderNo"    column="project_order_no"    />
+        <result property="customerName"    column="customer_name"    />
+        <result property="customerEmail"    column="customer_email"    />
+        <result property="customerCompany"    column="customer_company"    />
+        <result property="projectType"    column="project_type"    />
+        <result property="projectStartPlace"    column="project_start_place"    />
+        <result property="projectEndPlace"    column="project_end_place"    />
+        <result property="projectReturnPlace"    column="project_return_place"    />
+        <result property="transportType"    column="transport_type"    />
+        <result property="startTime"    column="start_time"    />
+        <result property="containerCount"    column="container_count"    />
+        <result property="transportCycle"    column="transport_cycle"    />
+        <result property="containerType"    column="container_type"    />
+        <result property="cargoWeight"    column="cargo_weight"    />
+        <result property="palletType"    column="pallet_type"    />
+        <result property="palletCount"    column="pallet_count"    />
+        <result property="quotationDeadline"    column="quotation_deadline"    />
+        <result property="fileName"    column="file_name"    />
+        <result property="projectAttachment"    column="project_attchment"    />
+        <result property="fileSize"    column="file_size"    />
+        <result property="fileFormat"    column="file_format"    />
+        <result property="fileRemark"    column="file_remark"    />
+        <result property="creator"    column="creator"    />
+        <result property="isDeleted"    column="is_deleted"    />
+        <result property="createTime"    column="create_time"    />
+        <result property="updateTime"    column="update_time"    />
+    </resultMap>
+
+    <sql id="selectCgoProjectOrderInfoVo">
+        select id, customer_id, project_order_no, customer_name, customer_email, customer_company, project_type, project_start_place, project_end_place, project_return_place, transport_type, start_time, container_count, transport_cycle, container_type, cargo_weight, pallet_type, pallet_count, quotation_deadline, file_name, project_attchment, file_size, file_format, file_remark, creator, is_deleted, create_time, update_time from cgo_project_order_info
+    </sql>
+
+    <select id="selectCgoProjectOrderInfoList" parameterType="CgoProjectOrderInfo" resultMap="CgoProjectOrderInfoResult">
+        <include refid="selectCgoProjectOrderInfoVo"/>
+        <where>  
+            <if test="customerId != null "> and customer_id = #{customerId}</if>
+            <if test="projectOrderNo != null  and projectOrderNo != ''"> and project_order_no like concat('%', #{projectOrderNo}, '%')</if>
+            <if test="customerCompany != null  and customerCompany != ''"> and customer_company like concat('%', #{customerCompany}, '%')</if>
+            <if test="projectType != null  and projectType != ''"> and project_type = #{projectType}</if>
+            <if test="projectStartPlace != null  and projectStartPlace != ''"> and project_start_place like concat('%', #{projectStartPlace}, '%')</if>
+            <if test="projectEndPlace != null  and projectEndPlace != ''"> and project_end_place like concat('%', #{projectEndPlace}, '%')</if>
+            <if test="projectReturnPlace != null  and projectReturnPlace != ''"> and project_return_place like concat('%', #{projectReturnPlace}, '%')</if>
+            <if test="transportType != null  and transportType != ''"> and transport_type = #{transportType}</if>
+            <if test="startTime != null "> and start_time = #{startTime}</if>
+            <if test="containerCount != null "> and container_count = #{containerCount}</if>
+            <if test="transportCycle != null  and transportCycle != ''"> and transport_cycle = #{transportCycle}</if>
+            <if test="containerType != null  and containerType != ''"> and container_type like concat('%', #{containerType}, '%')</if>
+            <if test="cargoWeight != null "> and cargo_weight = #{cargoWeight}</if>
+            <if test="palletType != null  and palletType != ''"> and pallet_type = #{palletType}</if>
+            <if test="palletCount != null "> and pallet_count = #{palletCount}</if>
+            <if test="quotationDeadline != null "> and quotation_deadline = #{quotationDeadline}</if>
+            <if test="fileName != null  and fileName != ''"> and file_name like concat('%', #{fileName}, '%')</if>
+            <if test="projectAttachment != null  and projectAttachment != ''"> and project_attchment like concat('%', #{projectAttachment}, '%')</if>
+            <if test="fileSize != null "> and file_size = #{fileSize}</if>
+            <if test="fileFormat != null  and fileFormat != ''"> and file_format = #{fileFormat}</if>
+            <if test="fileRemark != null  and fileRemark != ''"> and file_remark like concat('%', #{fileRemark}, '%')</if>
+            <if test="creator != null  and creator != ''"> and creator like concat('%', #{creator}, '%')</if>
+            <if test="isDeleted != null "> and is_deleted = #{isDeleted}</if>
+            <if test="params.beginTime != null and params.beginTime != ''"> and DATE_FORMAT(create_time,'%Y-%m-%d') &gt;= DATE_FORMAT(#{params.beginTime},'%Y-%m-%d')</if>
+            <if test="params.endTime != null and params.endTime != ''"> and DATE_FORMAT(create_time,'%Y-%m-%d') &lt;= DATE_FORMAT(#{params.endTime},'%Y-%m-%d')</if>
+        </where>
+        order by create_time desc
+    </select>
+    
+    <select id="selectCgoProjectOrderInfoById" parameterType="Long" resultMap="CgoProjectOrderInfoResult">
+        <include refid="selectCgoProjectOrderInfoVo"/>
+        where id = #{id}
+    </select>
+    
+    <select id="selectCgoProjectOrderInfoByOrderNo" parameterType="String" resultMap="CgoProjectOrderInfoResult">
+        <include refid="selectCgoProjectOrderInfoVo"/>
+        where project_order_no = #{projectOrderNo} and is_deleted = 0
+    </select>
+        
+    <insert id="insertCgoProjectOrderInfo" parameterType="CgoProjectOrderInfo" useGeneratedKeys="true" keyProperty="id">
+        insert into cgo_project_order_info
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="customerId != null">customer_id,</if>
+            <if test="projectOrderNo != null and projectOrderNo != ''">project_order_no,</if>
+            <if test="customerName != null and customerName != ''">customer_name,</if>
+            <if test="customerEmail != null and customerEmail != ''">customer_email,</if>
+            <if test="customerCompany != null and customerCompany != ''">customer_company,</if>
+            <if test="projectType != null and projectType != ''">project_type,</if>
+            <if test="projectStartPlace != null and projectStartPlace != ''">project_start_place,</if>
+            <if test="projectEndPlace != null and projectEndPlace != ''">project_end_place,</if>
+            <if test="projectReturnPlace != null and projectReturnPlace != ''">project_return_place,</if>
+            <if test="transportType != null and transportType != ''">transport_type,</if>
+            <if test="startTime != null">start_time,</if>
+            <if test="containerCount != null">container_count,</if>
+            <if test="transportCycle != null and transportCycle != ''">transport_cycle,</if>
+            <if test="containerType != null and containerType != ''">container_type,</if>
+            <if test="cargoWeight != null">cargo_weight,</if>
+            <if test="palletType != null and palletType != ''">pallet_type,</if>
+            <if test="palletCount != null">pallet_count,</if>
+            <if test="quotationDeadline != null">quotation_deadline,</if>
+            <if test="fileName != null and fileName != ''">file_name,</if>
+            <if test="projectAttachment != null and projectAttachment != ''">project_attchment,</if>
+            <if test="fileSize != null">file_size,</if>
+            <if test="fileFormat != null and fileFormat != ''">file_format,</if>
+            <if test="fileRemark != null and fileRemark != ''">file_remark,</if>
+            <if test="creator != null and creator != ''">creator,</if>
+            <if test="isDeleted != null">is_deleted,</if>
+            <if test="createTime != null">create_time,</if>
+            <if test="updateTime != null">update_time,</if>
+         </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="customerId != null">#{customerId},</if>
+            <if test="projectOrderNo != null and projectOrderNo != ''">#{projectOrderNo},</if>
+            <if test="customerName != null and customerName != ''">#{customerName},</if>
+            <if test="customerEmail != null and customerEmail != ''">#{customerEmail},</if>
+            <if test="customerCompany != null and customerCompany != ''">#{customerCompany},</if>
+            <if test="projectType != null and projectType != ''">#{projectType},</if>
+            <if test="projectStartPlace != null and projectStartPlace != ''">#{projectStartPlace},</if>
+            <if test="projectEndPlace != null and projectEndPlace != ''">#{projectEndPlace},</if>
+            <if test="projectReturnPlace != null and projectReturnPlace != ''">#{projectReturnPlace},</if>
+            <if test="transportType != null and transportType != ''">#{transportType},</if>
+            <if test="startTime != null">#{startTime},</if>
+            <if test="containerCount != null">#{containerCount},</if>
+            <if test="transportCycle != null and transportCycle != ''">#{transportCycle},</if>
+            <if test="containerType != null and containerType != ''">#{containerType},</if>
+            <if test="cargoWeight != null">#{cargoWeight},</if>
+            <if test="palletType != null and palletType != ''">#{palletType},</if>
+            <if test="palletCount != null">#{palletCount},</if>
+            <if test="quotationDeadline != null">#{quotationDeadline},</if>
+            <if test="fileName != null and fileName != ''">#{fileName},</if>
+            <if test="projectAttachment != null and projectAttachment != ''">#{projectAttachment},</if>
+            <if test="fileSize != null">#{fileSize},</if>
+            <if test="fileFormat != null and fileFormat != ''">#{fileFormat},</if>
+            <if test="fileRemark != null and fileRemark != ''">#{fileRemark},</if>
+            <if test="creator != null and creator != ''">#{creator},</if>
+            <if test="isDeleted != null">#{isDeleted},</if>
+            <if test="createTime != null">#{createTime},</if>
+            <if test="updateTime != null">#{updateTime},</if>
+         </trim>
+    </insert>
+
+    <update id="updateCgoProjectOrderInfo" parameterType="CgoProjectOrderInfo">
+        update cgo_project_order_info
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="customerId != null">customer_id = #{customerId},</if>
+            <if test="projectOrderNo != null and projectOrderNo != ''">project_order_no = #{projectOrderNo},</if>
+            <if test="customerName != null and customerName != ''">customer_name = #{customerName},</if>
+            <if test="customerEmail != null and customerEmail != ''">customer_email = #{customerEmail},</if>
+            <if test="customerCompany != null and customerCompany != ''">customer_company = #{customerCompany},</if>
+            <if test="projectType != null and projectType != ''">project_type = #{projectType},</if>
+            <if test="projectStartPlace != null and projectStartPlace != ''">project_start_place = #{projectStartPlace},</if>
+            <if test="projectEndPlace != null and projectEndPlace != ''">project_end_place = #{projectEndPlace},</if>
+            <if test="projectReturnPlace != null and projectReturnPlace != ''">project_return_place = #{projectReturnPlace},</if>
+            <if test="transportType != null and transportType != ''">transport_type = #{transportType},</if>
+            <if test="startTime != null">start_time = #{startTime},</if>
+            <if test="containerCount != null">container_count = #{containerCount},</if>
+            <if test="transportCycle != null and transportCycle != ''">transport_cycle = #{transportCycle},</if>
+            <if test="containerType != null and containerType != ''">container_type = #{containerType},</if>
+            <if test="cargoWeight != null">cargo_weight = #{cargoWeight},</if>
+            <if test="palletType != null and palletType != ''">pallet_type = #{palletType},</if>
+            <if test="palletCount != null">pallet_count = #{palletCount},</if>
+            <if test="quotationDeadline != null">quotation_deadline = #{quotationDeadline},</if>
+            <if test="fileName != null and fileName != ''">file_name = #{fileName},</if>
+            <if test="projectAttachment != null and projectAttachment != ''">project_attchment = #{projectAttachment},</if>
+            <if test="fileSize != null">file_size = #{fileSize},</if>
+            <if test="fileFormat != null and fileFormat != ''">file_format = #{fileFormat},</if>
+            <if test="fileRemark != null and fileRemark != ''">file_remark = #{fileRemark},</if>
+            <if test="creator != null and creator != ''">creator = #{creator},</if>
+            <if test="isDeleted != null">is_deleted = #{isDeleted},</if>
+            <if test="updateTime != null">update_time = #{updateTime},</if>
+        </trim>
+        where id = #{id}
+    </update>
+
+    <delete id="deleteCgoProjectOrderInfoById" parameterType="Long">
+        delete from cgo_project_order_info where id = #{id}
+    </delete>
+
+    <delete id="deleteCgoProjectOrderInfoByIds" parameterType="String">
+        delete from cgo_project_order_info where id in 
+        <foreach item="id" collection="array" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </delete>
+
+    <select id="selectCgoProjectOrderInfoByOrderNoLike" resultMap="CgoProjectOrderInfoResult">
+        <include refid="selectCgoProjectOrderInfoVo"/>
+        where is_deleted = 0
+        <if test="orderNoKeyword != null and orderNoKeyword != ''">
+            and project_order_no like concat('%', #{orderNoKeyword}, '%')
+        </if>
+        <if test="companyName != null and companyName != ''">
+            and customer_company like concat('%', #{companyName}, '%')
+        </if>
+        order by create_time desc
+    </select>
+</mapper>

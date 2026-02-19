@@ -1,0 +1,130 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.cargo.mapper.CgoTruckPriceDetailMapper">
+    
+    <resultMap type="CgoTruckPriceDetail" id="CgoTruckPriceDetailResult">
+        <result property="id"    column="id"    />
+        <result property="truckOrderId"    column="truck_order_id"    />
+        <result property="routePrice"    column="route_price"    />
+        <result property="totalPrice"    column="total_price"    />
+        <result property="googleDistance"    column="google_distance"    />
+        <result property="actualDistance"    column="actual_distance"    />
+        <result property="kmCoefficient"    column="km_coefficient"    />
+        <result property="isLoading"    column="is_loading"    />
+        <result property="pickPrice"    column="pick_price"    />
+        <result property="dropPrice"    column="drop_price"    />
+        <result property="costCoefficient"    column="cost_coefficient"    />
+        <result property="startPrice"    column="start_price"    />
+        <result property="customerLevel"    column="customer_level"    />
+        <result property="levelCoefficient"    column="level_coefficient"    />
+        <result property="isDeleted"    column="is_deleted"    />
+        <result property="createTime"    column="create_time"    />
+        <result property="updateTime"    column="update_time"    />
+    </resultMap>
+
+    <sql id="selectCgoTruckPriceDetailVo">
+        select id, truck_order_id, route_price, total_price, google_distance, actual_distance, km_coefficient, is_loading, pick_price, drop_price, cost_coefficient, start_price, customer_level, level_coefficient, is_deleted, create_time, update_time from cgo_truck_price_detail
+    </sql>
+
+    <select id="selectCgoTruckPriceDetailList" parameterType="CgoTruckPriceDetail" resultMap="CgoTruckPriceDetailResult">
+        <include refid="selectCgoTruckPriceDetailVo"/>
+        <where>
+            is_deleted = 0
+            <if test="truckOrderId != null  and truckOrderId != ''"> and truck_order_id = #{truckOrderId}</if>
+        </where>
+        order by create_time desc
+    </select>
+    
+    <select id="selectCgoTruckPriceDetailById" parameterType="Long" resultMap="CgoTruckPriceDetailResult">
+        <include refid="selectCgoTruckPriceDetailVo"/>
+        where id = #{id} and is_deleted = 0
+    </select>
+
+    <select id="selectCgoTruckPriceDetailByOrderId" parameterType="String" resultMap="CgoTruckPriceDetailResult">
+        <include refid="selectCgoTruckPriceDetailVo"/>
+        where truck_order_id = #{truckOrderId} and is_deleted = 0
+    </select>
+
+    <select id="selectCgoTruckPriceDetailByOrderIds" parameterType="java.util.List" resultMap="CgoTruckPriceDetailResult">
+        <include refid="selectCgoTruckPriceDetailVo"/>
+        where is_deleted = 0
+        <if test="list != null and list.size() > 0">
+            and truck_order_id in
+            <foreach item="truckOrderId" collection="list" open="(" separator="," close=")">
+                #{truckOrderId}
+            </foreach>
+        </if>
+    </select>
+
+    <insert id="insertCgoTruckPriceDetail" parameterType="CgoTruckPriceDetail" useGeneratedKeys="true" keyProperty="id">
+        insert into cgo_truck_price_detail
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="truckOrderId != null">truck_order_id,</if>
+            <if test="routePrice != null">route_price,</if>
+            <if test="totalPrice != null">total_price,</if>
+            <if test="googleDistance != null">google_distance,</if>
+            <if test="actualDistance != null">actual_distance,</if>
+            <if test="kmCoefficient != null">km_coefficient,</if>
+            <if test="isLoading != null">is_loading,</if>
+            <if test="pickPrice != null">pick_price,</if>
+            <if test="dropPrice != null">drop_price,</if>
+            <if test="costCoefficient != null">cost_coefficient,</if>
+            <if test="startPrice != null">start_price,</if>
+            <if test="customerLevel != null">customer_level,</if>
+            <if test="levelCoefficient != null">level_coefficient,</if>
+            <if test="isDeleted != null">is_deleted,</if>
+            create_time
+         </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="truckOrderId != null">#{truckOrderId},</if>
+            <if test="routePrice != null">#{routePrice},</if>
+            <if test="totalPrice != null">#{totalPrice},</if>
+            <if test="googleDistance != null">#{googleDistance},</if>
+            <if test="actualDistance != null">#{actualDistance},</if>
+            <if test="kmCoefficient != null">#{kmCoefficient},</if>
+            <if test="isLoading != null">#{isLoading},</if>
+            <if test="pickPrice != null">#{pickPrice},</if>
+            <if test="dropPrice != null">#{dropPrice},</if>
+            <if test="costCoefficient != null">#{costCoefficient},</if>
+            <if test="startPrice != null">#{startPrice},</if>
+            <if test="customerLevel != null">#{customerLevel},</if>
+            <if test="levelCoefficient != null">#{levelCoefficient},</if>
+            <if test="isDeleted != null">#{isDeleted},</if>
+            now()
+         </trim>
+    </insert>
+
+    <update id="updateCgoTruckPriceDetail" parameterType="CgoTruckPriceDetail">
+        update cgo_truck_price_detail
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="truckOrderId != null">truck_order_id = #{truckOrderId},</if>
+            <if test="routePrice != null">route_price = #{routePrice},</if>
+            <if test="totalPrice != null">total_price = #{totalPrice},</if>
+            <if test="googleDistance != null">google_distance = #{googleDistance},</if>
+            <if test="actualDistance != null">actual_distance = #{actualDistance},</if>
+            <if test="kmCoefficient != null">km_coefficient = #{kmCoefficient},</if>
+            <if test="isLoading != null">is_loading = #{isLoading},</if>
+            <if test="pickPrice != null">pick_price = #{pickPrice},</if>
+            <if test="dropPrice != null">drop_price = #{dropPrice},</if>
+            <if test="costCoefficient != null">cost_coefficient = #{costCoefficient},</if>
+            <if test="startPrice != null">start_price = #{startPrice},</if>
+            <if test="customerLevel != null">customer_level = #{customerLevel},</if>
+            <if test="levelCoefficient != null">level_coefficient = #{levelCoefficient},</if>
+            <if test="isDeleted != null">is_deleted = #{isDeleted},</if>
+        </trim>
+        where id = #{id}
+    </update>
+
+    <update id="deleteCgoTruckPriceDetailById" parameterType="Long">
+        update cgo_truck_price_detail set is_deleted = 1 where id = #{id}
+    </update>
+
+    <update id="deleteCgoTruckPriceDetailByIds" parameterType="String">
+        update cgo_truck_price_detail set is_deleted = 1 where id in
+        <foreach item="id" collection="array" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </update>
+</mapper>

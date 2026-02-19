@@ -1,0 +1,79 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.cargo.mapper.CgoBulkAdrPackageTypeMapper">
+    
+    <resultMap type="CgoBulkAdrPackageType" id="CgoBulkAdrPackageTypeResult">
+        <result property="id"    column="id"    />
+        <result property="packageTypeEnglish"    column="package_type_english"    />
+        <result property="packageTypeChinese"    column="package_type_chinese"    />
+        <result property="packageTypeInfo"    column="package_type_info"    />
+        <result property="createTime"    column="create_time"    />
+        <result property="updateTime"    column="update_time"    />
+        <result property="isDeleted"    column="is_deleted"    />
+    </resultMap>
+
+    <sql id="selectCgoBulkAdrPackageTypeVo">
+        select id, package_type_english, package_type_chinese, package_type_info, create_time, update_time, is_deleted from cgo_bulk_adr_package_type
+    </sql>
+
+    <select id="selectCgoBulkAdrPackageTypeList" parameterType="CgoBulkAdrPackageType" resultMap="CgoBulkAdrPackageTypeResult">
+        <include refid="selectCgoBulkAdrPackageTypeVo"/>
+        <where>  
+            <if test="packageTypeEnglish != null  and packageTypeEnglish != ''"> and package_type_english like concat('%', #{packageTypeEnglish}, '%')</if>
+            <if test="packageTypeChinese != null  and packageTypeChinese != ''"> and package_type_chinese like concat('%', #{packageTypeChinese}, '%')</if>
+            <if test="packageTypeInfo != null  and packageTypeInfo != ''"> and package_type_info like concat('%', #{packageTypeInfo}, '%')</if>
+            <if test="isDeleted != null "> and is_deleted = #{isDeleted}</if>
+        </where>
+    </select>
+    
+    <select id="selectCgoBulkAdrPackageTypeById" parameterType="Long" resultMap="CgoBulkAdrPackageTypeResult">
+        <include refid="selectCgoBulkAdrPackageTypeVo"/>
+        where id = #{id}
+    </select>
+        
+    <insert id="insertCgoBulkAdrPackageType" parameterType="CgoBulkAdrPackageType" useGeneratedKeys="true" keyProperty="id">
+        insert into cgo_bulk_adr_package_type
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="packageTypeEnglish != null and packageTypeEnglish != ''">package_type_english,</if>
+            <if test="packageTypeChinese != null and packageTypeChinese != ''">package_type_chinese,</if>
+            <if test="packageTypeInfo != null">package_type_info,</if>
+            <if test="createTime != null">create_time,</if>
+            <if test="updateTime != null">update_time,</if>
+            <if test="isDeleted != null">is_deleted,</if>
+         </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="packageTypeEnglish != null and packageTypeEnglish != ''">#{packageTypeEnglish},</if>
+            <if test="packageTypeChinese != null and packageTypeChinese != ''">#{packageTypeChinese},</if>
+            <if test="packageTypeInfo != null">#{packageTypeInfo},</if>
+            <if test="createTime != null">#{createTime},</if>
+            <if test="updateTime != null">#{updateTime},</if>
+            <if test="isDeleted != null">#{isDeleted},</if>
+         </trim>
+    </insert>
+
+    <update id="updateCgoBulkAdrPackageType" parameterType="CgoBulkAdrPackageType">
+        update cgo_bulk_adr_package_type
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="packageTypeEnglish != null and packageTypeEnglish != ''">package_type_english = #{packageTypeEnglish},</if>
+            <if test="packageTypeChinese != null and packageTypeChinese != ''">package_type_chinese = #{packageTypeChinese},</if>
+            <if test="packageTypeInfo != null">package_type_info = #{packageTypeInfo},</if>
+            <if test="createTime != null">create_time = #{createTime},</if>
+            <if test="updateTime != null">update_time = #{updateTime},</if>
+            <if test="isDeleted != null">is_deleted = #{isDeleted},</if>
+        </trim>
+        where id = #{id}
+    </update>
+
+    <delete id="deleteCgoBulkAdrPackageTypeById" parameterType="Long">
+        delete from cgo_bulk_adr_package_type where id = #{id}
+    </delete>
+
+    <delete id="deleteCgoBulkAdrPackageTypeByIds" parameterType="String">
+        delete from cgo_bulk_adr_package_type where id in 
+        <foreach item="id" collection="array" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </delete>
+</mapper>

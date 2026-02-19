@@ -1,0 +1,174 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.cargo.mapper.CgoTruckRouteDetailMapper">
+    
+    <resultMap type="CgoTruckRouteDetail" id="CgoTruckRouteDetailResult">
+        <result property="id"    column="id"    />
+        <result property="truckOrderId"    column="truck_order_id"    />
+        <result property="pickUpLocation"    column="pick_up_location"    />
+        <result property="pickUpFrom"    column="pick_up_from"    />
+        <result property="pickUpUntil"    column="pick_up_until"    />
+        <result property="pickUpReference"    column="pick_up_reference"    />
+        <result property="pickUpRemarks"    column="pick_up_remarks"    />
+        <result property="deliveryCustomerName"    column="delivery_customer_name"    />
+        <result property="loadLocation"    column="load_location"    />
+        <result property="loadCustomerName"    column="load_customer_name"    />
+        <result property="loadFrom"    column="load_from"    />
+        <result property="loadUntil"    column="load_until"    />
+        <result property="loadReference"    column="load_reference"    />
+        <result property="loadRemarks"    column="load_remarks"    />
+        <result property="deliveryLocation"    column="delivery_location"    />
+        <result property="deliveryFrom"    column="delivery_from"    />
+        <result property="deliveryUntil"    column="delivery_until"    />
+        <result property="deliveryReference"    column="delivery_reference"    />
+        <result property="deliveryRemarks"    column="delivery_remarks"    />
+        <result property="dropLocation"    column="drop_location"    />
+        <result property="dropFrom"    column="drop_from"    />
+        <result property="dropUntil"    column="drop_until"    />
+        <result property="dropReference"    column="drop_reference"    />
+        <result property="dropRemarks"    column="drop_remarks"    />
+        <result property="isDeleted"    column="is_deleted"    />
+        <result property="createTime"    column="create_time"    />
+        <result property="updateTime"    column="update_time"    />
+    </resultMap>
+
+    <sql id="selectCgoTruckRouteDetailVo">
+        select id, truck_order_id, pick_up_location, pick_up_from, pick_up_until, pick_up_reference, pick_up_remarks, delivery_customer_name, load_location, load_customer_name, load_from, load_until, load_reference, load_remarks, delivery_location, delivery_from, delivery_until, delivery_reference, delivery_remarks, drop_location, drop_from, drop_until, drop_reference, drop_remarks, is_deleted, create_time, update_time from cgo_truck_route_detail
+    </sql>
+
+    <select id="selectCgoTruckRouteDetailList" parameterType="CgoTruckRouteDetail" resultMap="CgoTruckRouteDetailResult">
+        <include refid="selectCgoTruckRouteDetailVo"/>
+        <where>
+            is_deleted = 0
+            <if test="truckOrderId != null  and truckOrderId != ''"> and truck_order_id = #{truckOrderId}</if>
+            <if test="pickUpLocation != null  and pickUpLocation != ''"> and pick_up_location like concat('%', #{pickUpLocation}, '%')</if>
+            <if test="deliveryLocation != null  and deliveryLocation != ''"> and delivery_location like concat('%', #{deliveryLocation}, '%')</if>
+            <if test="dropLocation != null  and dropLocation != ''"> and drop_location like concat('%', #{dropLocation}, '%')</if>
+        </where>
+        order by create_time desc
+    </select>
+    
+    <select id="selectCgoTruckRouteDetailById" parameterType="Long" resultMap="CgoTruckRouteDetailResult">
+        <include refid="selectCgoTruckRouteDetailVo"/>
+        where id = #{id} and is_deleted = 0
+    </select>
+
+    <select id="selectCgoTruckRouteDetailByOrderId" parameterType="String" resultMap="CgoTruckRouteDetailResult">
+        <include refid="selectCgoTruckRouteDetailVo"/>
+        where truck_order_id = #{truckOrderId} and is_deleted = 0
+    </select>
+
+    <select id="selectCgoTruckRouteDetailByOrderIds" parameterType="java.util.List" resultMap="CgoTruckRouteDetailResult">
+        <include refid="selectCgoTruckRouteDetailVo"/>
+        where is_deleted = 0
+        <if test="list != null and list.size() > 0">
+            and truck_order_id in
+            <foreach item="truckOrderId" collection="list" open="(" separator="," close=")">
+                #{truckOrderId}
+            </foreach>
+        </if>
+    </select>
+
+    <insert id="insertCgoTruckRouteDetail" parameterType="CgoTruckRouteDetail" useGeneratedKeys="true" keyProperty="id">
+        insert into cgo_truck_route_detail
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="truckOrderId != null">truck_order_id,</if>
+            <if test="pickUpLocation != null">pick_up_location,</if>
+            <if test="pickUpFrom != null">pick_up_from,</if>
+            <if test="pickUpUntil != null">pick_up_until,</if>
+            <if test="pickUpReference != null">pick_up_reference,</if>
+            <if test="pickUpRemarks != null">pick_up_remarks,</if>
+            <if test="deliveryCustomerName != null">delivery_customer_name,</if>
+            <if test="loadLocation != null">load_location,</if>
+            <if test="loadCustomerName != null">load_customer_name,</if>
+            <if test="loadFrom != null">load_from,</if>
+            <if test="loadUntil != null">load_until,</if>
+            <if test="loadReference != null">load_reference,</if>
+            <if test="loadRemarks != null">load_remarks,</if>
+            <if test="deliveryLocation != null">delivery_location,</if>
+            <if test="deliveryFrom != null">delivery_from,</if>
+            <if test="deliveryUntil != null">delivery_until,</if>
+            <if test="deliveryReference != null">delivery_reference,</if>
+            <if test="deliveryRemarks != null">delivery_remarks,</if>
+            <if test="dropLocation != null">drop_location,</if>
+            <if test="dropFrom != null">drop_from,</if>
+            <if test="dropUntil != null">drop_until,</if>
+            <if test="dropReference != null">drop_reference,</if>
+            <if test="dropRemarks != null">drop_remarks,</if>
+            <if test="isDeleted != null">is_deleted,</if>
+            create_time
+         </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="truckOrderId != null">#{truckOrderId},</if>
+            <if test="pickUpLocation != null">#{pickUpLocation},</if>
+            <if test="pickUpFrom != null">#{pickUpFrom},</if>
+            <if test="pickUpUntil != null">#{pickUpUntil},</if>
+            <if test="pickUpReference != null">#{pickUpReference},</if>
+            <if test="pickUpRemarks != null">#{pickUpRemarks},</if>
+            <if test="deliveryCustomerName != null">#{deliveryCustomerName},</if>
+            <if test="loadLocation != null">#{loadLocation},</if>
+            <if test="loadCustomerName != null">#{loadCustomerName},</if>
+            <if test="loadFrom != null">#{loadFrom},</if>
+            <if test="loadUntil != null">#{loadUntil},</if>
+            <if test="loadReference != null">#{loadReference},</if>
+            <if test="loadRemarks != null">#{loadRemarks},</if>
+            <if test="deliveryLocation != null">#{deliveryLocation},</if>
+            <if test="deliveryFrom != null">#{deliveryFrom},</if>
+            <if test="deliveryUntil != null">#{deliveryUntil},</if>
+            <if test="deliveryReference != null">#{deliveryReference},</if>
+            <if test="deliveryRemarks != null">#{deliveryRemarks},</if>
+            <if test="dropLocation != null">#{dropLocation},</if>
+            <if test="dropFrom != null">#{dropFrom},</if>
+            <if test="dropUntil != null">#{dropUntil},</if>
+            <if test="dropReference != null">#{dropReference},</if>
+            <if test="dropRemarks != null">#{dropRemarks},</if>
+            <if test="isDeleted != null">#{isDeleted},</if>
+            now()
+         </trim>
+    </insert>
+
+    <update id="updateCgoTruckRouteDetail" parameterType="CgoTruckRouteDetail">
+        update cgo_truck_route_detail
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="truckOrderId != null">truck_order_id = #{truckOrderId},</if>
+            <if test="pickUpLocation != null">pick_up_location = #{pickUpLocation},</if>
+            <if test="pickUpFrom != null">pick_up_from = #{pickUpFrom},</if>
+            <if test="pickUpUntil != null">pick_up_until = #{pickUpUntil},</if>
+            <if test="pickUpReference != null">pick_up_reference = #{pickUpReference},</if>
+            <if test="pickUpRemarks != null">pick_up_remarks = #{pickUpRemarks},</if>
+            <if test="deliveryCustomerName != null">delivery_customer_name = #{deliveryCustomerName},</if>
+            <if test="loadLocation != null">load_location = #{loadLocation},</if>
+            <if test="loadCustomerName != null">load_customer_name = #{loadCustomerName},</if>
+            <if test="loadFrom != null">load_from = #{loadFrom},</if>
+            <if test="loadUntil != null">load_until = #{loadUntil},</if>
+            <if test="loadReference != null">load_reference = #{loadReference},</if>
+            <if test="loadRemarks != null">load_remarks = #{loadRemarks},</if>
+            <if test="deliveryLocation != null">delivery_location = #{deliveryLocation},</if>
+            <if test="deliveryFrom != null">delivery_from = #{deliveryFrom},</if>
+            <if test="deliveryUntil != null">delivery_until = #{deliveryUntil},</if>
+            <if test="deliveryReference != null">delivery_reference = #{deliveryReference},</if>
+            <if test="deliveryRemarks != null">delivery_remarks = #{deliveryRemarks},</if>
+            <if test="dropLocation != null">drop_location = #{dropLocation},</if>
+            <if test="dropFrom != null">drop_from = #{dropFrom},</if>
+            <if test="dropUntil != null">drop_until = #{dropUntil},</if>
+            <if test="dropReference != null">drop_reference = #{dropReference},</if>
+            <if test="dropRemarks != null">drop_remarks = #{dropRemarks},</if>
+            <if test="isDeleted != null">is_deleted = #{isDeleted},</if>
+            <if test="updateTime != null">update_time = #{updateTime},</if>
+        </trim>
+        where id = #{id}
+    </update>
+
+    <update id="deleteCgoTruckRouteDetailById" parameterType="Long">
+        update cgo_truck_route_detail set is_deleted = 1 where id = #{id}
+    </update>
+
+    <update id="deleteCgoTruckRouteDetailByIds" parameterType="String">
+        update cgo_truck_route_detail set is_deleted = 1 where id in
+        <foreach item="id" collection="array" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </update>
+</mapper>

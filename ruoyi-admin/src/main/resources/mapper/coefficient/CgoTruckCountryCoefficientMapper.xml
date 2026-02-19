@@ -1,0 +1,108 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.cargo.mapper.CgoTruckCountryCoefficientMapper">
+    
+    <resultMap type="CgoTruckCountryCoefficient" id="CgoTruckCountryCoefficientResult">
+        <result property="id"    column="id"    />
+        <result property="countryCode"    column="country_code"    />
+        <result property="countryName"    column="country_name"    />
+        <result property="costCoefficient"    column="cost_coefficient"    />
+        <result property="fixedFeeAmount"    column="fixed_fee_amount"    />
+        <result property="startPrice"    column="start_price"    />
+        <result property="createTime"    column="create_time"    />
+        <result property="updateTime"    column="update_time"    />
+        <result property="isDeleted"    column="is_deleted"    />
+    </resultMap>
+
+    <sql id="selectCgoTruckCountryCoefficientVo">
+        select 
+            t.id, 
+            t.country_code, 
+            t.country_name,
+            t.cost_coefficient, 
+            t.fixed_fee_amount, 
+            t.start_price, 
+            t.create_time, 
+            t.update_time, 
+            t.is_deleted 
+        from cgo_truck_country_coefficient t
+    </sql>
+
+    <select id="selectCgoTruckCountryCoefficientList" parameterType="CgoTruckCountryCoefficient" resultMap="CgoTruckCountryCoefficientResult">
+        <include refid="selectCgoTruckCountryCoefficientVo"/>
+        <where>
+            t.is_deleted = 0
+            <if test="countryCode != null and countryCode != ''"> and t.country_code = #{countryCode}</if>
+            <if test="countryName != null and countryName != ''"> and t.country_name like concat('%', #{countryName}, '%')</if>
+            <if test="costCoefficient != null "> and t.cost_coefficient = #{costCoefficient}</if>
+            <if test="fixedFeeAmount != null "> and t.fixed_fee_amount = #{fixedFeeAmount}</if>
+        </where>
+    </select>
+    
+    <select id="selectCgoTruckCountryCoefficientById" parameterType="Long" resultMap="CgoTruckCountryCoefficientResult">
+        <include refid="selectCgoTruckCountryCoefficientVo"/>
+        where t.id = #{id} and t.is_deleted = 0
+    </select>
+
+    <select id="selectCgoTruckCountryCoefficientByCountryCode" parameterType="String" resultMap="CgoTruckCountryCoefficientResult">
+        <include refid="selectCgoTruckCountryCoefficientVo"/>
+        where t.country_code = #{countryCode} and t.is_deleted = 0
+    </select>
+
+    <select id="selectCgoTruckCountryCoefficientByCountryName" parameterType="String" resultMap="CgoTruckCountryCoefficientResult">
+        <include refid="selectCgoTruckCountryCoefficientVo"/>
+        where t.country_name = #{countryName} and t.is_deleted = 0
+    </select>
+
+    <insert id="insertCgoTruckCountryCoefficient" parameterType="CgoTruckCountryCoefficient" useGeneratedKeys="true" keyProperty="id">
+        insert into cgo_truck_country_coefficient
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="countryCode != null and countryCode != ''">country_code,</if>
+            <if test="countryName != null and countryName != ''">country_name,</if>
+            <if test="costCoefficient != null">cost_coefficient,</if>
+            <if test="fixedFeeAmount != null">fixed_fee_amount,</if>
+            <if test="startPrice != null">start_price,</if>
+            <if test="createTime != null">create_time,</if>
+            <if test="updateTime != null">update_time,</if>
+            <if test="isDeleted != null">is_deleted,</if>
+         </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="countryCode != null and countryCode != ''">#{countryCode},</if>
+            <if test="countryName != null and countryName != ''">#{countryName},</if>
+            <if test="costCoefficient != null">#{costCoefficient},</if>
+            <if test="fixedFeeAmount != null">#{fixedFeeAmount},</if>
+            <if test="startPrice != null">#{startPrice},</if>
+            <if test="createTime != null">#{createTime},</if>
+            <if test="updateTime != null">#{updateTime},</if>
+            <if test="isDeleted != null">#{isDeleted},</if>
+         </trim>
+    </insert>
+
+    <update id="updateCgoTruckCountryCoefficient" parameterType="CgoTruckCountryCoefficient">
+        update cgo_truck_country_coefficient
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="countryCode != null and countryCode != ''">country_code = #{countryCode},</if>
+            <if test="countryName != null and countryName != ''">country_name = #{countryName},</if>
+            <if test="costCoefficient != null">cost_coefficient = #{costCoefficient},</if>
+            <if test="fixedFeeAmount != null">fixed_fee_amount = #{fixedFeeAmount},</if>
+            <if test="startPrice != null">start_price = #{startPrice},</if>
+            <if test="createTime != null">create_time = #{createTime},</if>
+            <if test="updateTime != null">update_time = #{updateTime},</if>
+            <if test="isDeleted != null">is_deleted = #{isDeleted},</if>
+        </trim>
+        where id = #{id}
+    </update>
+
+    <update id="deleteCgoTruckCountryCoefficientById" parameterType="Long">
+        update cgo_truck_country_coefficient set is_deleted = 1 where id = #{id}
+    </update>
+
+    <update id="deleteCgoTruckCountryCoefficientByIds" parameterType="String">
+        update cgo_truck_country_coefficient set is_deleted = 1 where id in
+        <foreach item="id" collection="array" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </update>
+</mapper>

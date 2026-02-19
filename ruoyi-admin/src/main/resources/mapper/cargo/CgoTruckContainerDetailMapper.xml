@@ -1,0 +1,112 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.cargo.mapper.CgoTruckContainerDetailMapper">
+    
+    <resultMap type="CgoTruckContainerDetail" id="CgoTruckContainerDetailResult">
+        <result property="id"    column="id"    />
+        <result property="truckOrderId"    column="truck_order_id"    />
+        <result property="containerCount"    column="container_count"    />
+        <result property="groupName"    column="group_name"    />
+        <result property="containerType"    column="container_type"    />
+        <result property="isoType"    column="iso_type"    />
+        <result property="shippingLine"    column="shipping_line"    />
+        <result property="containerNumber"    column="container_number"    />
+        <result property="seal"    column="seal"    />
+        <result property="isDeleted"    column="is_deleted"    />
+        <result property="createTime"    column="create_time"    />
+        <result property="updateTime"    column="update_time"    />
+    </resultMap>
+
+    <sql id="selectCgoTruckContainerDetailVo">
+        select id, truck_order_id, container_count, group_name, container_type, iso_type, shipping_line, container_number, seal, is_deleted, create_time, update_time from cgo_truck_container_detail
+    </sql>
+
+    <select id="selectCgoTruckContainerDetailList" parameterType="CgoTruckContainerDetail" resultMap="CgoTruckContainerDetailResult">
+        <include refid="selectCgoTruckContainerDetailVo"/>
+        <where>
+            is_deleted = 0
+            <if test="truckOrderId != null  and truckOrderId != ''"> and truck_order_id = #{truckOrderId}</if>
+            <if test="containerType != null  and containerType != ''"> and container_type = #{containerType}</if>
+            <if test="shippingLine != null  and shippingLine != ''"> and shipping_line like concat('%', #{shippingLine}, '%')</if>
+        </where>
+        order by create_time desc
+    </select>
+    
+    <select id="selectCgoTruckContainerDetailById" parameterType="Long" resultMap="CgoTruckContainerDetailResult">
+        <include refid="selectCgoTruckContainerDetailVo"/>
+        where id = #{id} and is_deleted = 0
+    </select>
+
+    <select id="selectCgoTruckContainerDetailByOrderId" parameterType="String" resultMap="CgoTruckContainerDetailResult">
+        <include refid="selectCgoTruckContainerDetailVo"/>
+        where truck_order_id = #{truckOrderId} and is_deleted = 0
+    </select>
+
+    <select id="selectCgoTruckContainerDetailByOrderIds" parameterType="java.util.List" resultMap="CgoTruckContainerDetailResult">
+        <include refid="selectCgoTruckContainerDetailVo"/>
+        where is_deleted = 0
+        <if test="list != null and list.size() > 0">
+            and truck_order_id in
+            <foreach item="truckOrderId" collection="list" open="(" separator="," close=")">
+                #{truckOrderId}
+            </foreach>
+        </if>
+    </select>
+
+    <insert id="insertCgoTruckContainerDetail" parameterType="CgoTruckContainerDetail" useGeneratedKeys="true" keyProperty="id">
+        insert into cgo_truck_container_detail
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="truckOrderId != null">truck_order_id,</if>
+            <if test="containerCount != null">container_count,</if>
+            <if test="groupName != null">group_name,</if>
+            <if test="containerType != null">container_type,</if>
+            <if test="isoType != null">iso_type,</if>
+            <if test="shippingLine != null">shipping_line,</if>
+            <if test="containerNumber != null">container_number,</if>
+            <if test="seal != null">seal,</if>
+            <if test="isDeleted != null">is_deleted,</if>
+            create_time
+         </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="truckOrderId != null">#{truckOrderId},</if>
+            <if test="containerCount != null">#{containerCount},</if>
+            <if test="groupName != null">#{groupName},</if>
+            <if test="containerType != null">#{containerType},</if>
+            <if test="isoType != null">#{isoType},</if>
+            <if test="shippingLine != null">#{shippingLine},</if>
+            <if test="containerNumber != null">#{containerNumber},</if>
+            <if test="seal != null">#{seal},</if>
+            <if test="isDeleted != null">#{isDeleted},</if>
+            now()
+         </trim>
+    </insert>
+
+    <update id="updateCgoTruckContainerDetail" parameterType="CgoTruckContainerDetail">
+        update cgo_truck_container_detail
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="truckOrderId != null">truck_order_id = #{truckOrderId},</if>
+            <if test="containerCount != null">container_count = #{containerCount},</if>
+            <if test="groupName != null">group_name = #{groupName},</if>
+            <if test="containerType != null">container_type = #{containerType},</if>
+            <if test="isoType != null">iso_type = #{isoType},</if>
+            <if test="shippingLine != null">shipping_line = #{shippingLine},</if>
+            <if test="containerNumber != null">container_number = #{containerNumber},</if>
+            <if test="seal != null">seal = #{seal},</if>
+            <if test="isDeleted != null">is_deleted = #{isDeleted},</if>
+        </trim>
+        where id = #{id}
+    </update>
+
+    <update id="deleteCgoTruckContainerDetailById" parameterType="Long">
+        update cgo_truck_container_detail set is_deleted = 1 where id = #{id}
+    </update>
+
+    <update id="deleteCgoTruckContainerDetailByIds" parameterType="String">
+        update cgo_truck_container_detail set is_deleted = 1 where id in
+        <foreach item="id" collection="array" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </update>
+</mapper>

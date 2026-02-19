@@ -1,0 +1,69 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.cargo.mapper.CgoSupplierServiceTypeMapper">
+    
+    <resultMap type="CgoSupplierServiceType" id="CgoSupplierServiceTypeResult">
+        <result property="id"    column="id"    />
+        <result property="serviceType"    column="service_type"    />
+        <result property="isDeleted"    column="is_deleted"    />
+        <result property="createTime"    column="create_time"    />
+        <result property="updateTime"    column="update_time"    />
+    </resultMap>
+
+    <sql id="selectCgoSupplierServiceTypeVo">
+        select id, service_type, is_deleted, create_time, update_time from cgo_supplier_service_type
+    </sql>
+
+    <select id="selectCgoSupplierServiceTypeList" parameterType="CgoSupplierServiceType" resultMap="CgoSupplierServiceTypeResult">
+        <include refid="selectCgoSupplierServiceTypeVo"/>
+        <where>  
+            <if test="serviceType != null  and serviceType != ''"> and service_type like concat('%', #{serviceType}, '%')</if>
+            <if test="isDeleted != null "> and is_deleted = #{isDeleted}</if>
+        </where>
+        order by create_time desc
+    </select>
+    
+    <select id="selectCgoSupplierServiceTypeById" parameterType="Long" resultMap="CgoSupplierServiceTypeResult">
+        <include refid="selectCgoSupplierServiceTypeVo"/>
+        where id = #{id}
+    </select>
+        
+    <insert id="insertCgoSupplierServiceType" parameterType="CgoSupplierServiceType" useGeneratedKeys="true" keyProperty="id">
+        insert into cgo_supplier_service_type
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="serviceType != null and serviceType != ''">service_type,</if>
+            <if test="isDeleted != null">is_deleted,</if>
+            <if test="createTime != null">create_time,</if>
+            <if test="updateTime != null">update_time,</if>
+         </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="serviceType != null and serviceType != ''">#{serviceType},</if>
+            <if test="isDeleted != null">#{isDeleted},</if>
+            <if test="createTime != null">#{createTime},</if>
+            <if test="updateTime != null">#{updateTime},</if>
+         </trim>
+    </insert>
+
+    <update id="updateCgoSupplierServiceType" parameterType="CgoSupplierServiceType">
+        update cgo_supplier_service_type
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="serviceType != null and serviceType != ''">service_type = #{serviceType},</if>
+            <if test="isDeleted != null">is_deleted = #{isDeleted},</if>
+            <if test="updateTime != null">update_time = #{updateTime},</if>
+        </trim>
+        where id = #{id}
+    </update>
+
+    <delete id="deleteCgoSupplierServiceTypeById" parameterType="Long">
+        delete from cgo_supplier_service_type where id = #{id}
+    </delete>
+
+    <delete id="deleteCgoSupplierServiceTypeByIds" parameterType="String">
+        delete from cgo_supplier_service_type where id in 
+        <foreach item="id" collection="array" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </delete>
+</mapper>

@@ -1,0 +1,99 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.cargo.mapper.CgoTruckExtraPriceMapper">
+    
+    <resultMap type="CgoTruckExtraPrice" id="CgoTruckExtraPriceResult">
+        <result property="id"    column="id"    />
+        <result property="truckOrderId"    column="truck_order_id"    />
+        <result property="extraFeeName"    column="extra_fee_name"    />
+        <result property="extraFee"    column="extra_fee"    />
+        <result property="createTime"    column="create_time"    />
+        <result property="updateTime"    column="update_time"    />
+        <result property="isDeleted"    column="is_deleted"    />
+    </resultMap>
+
+    <sql id="selectCgoTruckExtraPriceVo">
+        select id, truck_order_id, extra_fee_name, extra_fee, create_time, update_time, is_deleted from cgo_truck_extra_price
+    </sql>
+
+    <select id="selectCgoTruckExtraPriceList" parameterType="CgoTruckExtraPrice" resultMap="CgoTruckExtraPriceResult">
+        <include refid="selectCgoTruckExtraPriceVo"/>
+        <where>  
+            <if test="truckOrderId != null "> and truck_order_id = #{truckOrderId}</if>
+            <if test="extraFeeName != null  and extraFeeName != ''"> and extra_fee_name like concat('%', #{extraFeeName}, '%')</if>
+            <if test="extraFee != null "> and extra_fee = #{extraFee}</if>
+            and is_deleted = 0
+        </where>
+    </select>
+    
+    <select id="selectCgoTruckExtraPriceById" parameterType="Long" resultMap="CgoTruckExtraPriceResult">
+        <include refid="selectCgoTruckExtraPriceVo"/>
+        where id = #{id} and is_deleted = 0
+    </select>
+
+    <select id="selectCgoTruckExtraPriceByOrderId" parameterType="String" resultMap="CgoTruckExtraPriceResult">
+        <include refid="selectCgoTruckExtraPriceVo"/>
+        where truck_order_id = #{truckOrderId} and is_deleted = 0
+    </select>
+
+    <select id="selectCgoTruckExtraPriceByOrderIds" parameterType="java.util.List" resultMap="CgoTruckExtraPriceResult">
+        <include refid="selectCgoTruckExtraPriceVo"/>
+        where is_deleted = 0
+        <if test="list != null and list.size() > 0">
+            and truck_order_id in
+            <foreach item="truckOrderId" collection="list" open="(" separator="," close=")">
+                #{truckOrderId}
+            </foreach>
+        </if>
+    </select>
+        
+    <insert id="insertCgoTruckExtraPrice" parameterType="CgoTruckExtraPrice" useGeneratedKeys="true" keyProperty="id">
+        insert into cgo_truck_extra_price
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="truckOrderId != null">truck_order_id,</if>
+            <if test="extraFeeName != null and extraFeeName != ''">extra_fee_name,</if>
+            <if test="extraFee != null">extra_fee,</if>
+            <if test="createTime != null">create_time,</if>
+            <if test="updateTime != null">update_time,</if>
+            <if test="isDeleted != null">is_deleted,</if>
+         </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="truckOrderId != null">#{truckOrderId},</if>
+            <if test="extraFeeName != null and extraFeeName != ''">#{extraFeeName},</if>
+            <if test="extraFee != null">#{extraFee},</if>
+            <if test="createTime != null">#{createTime},</if>
+            <if test="updateTime != null">#{updateTime},</if>
+            <if test="isDeleted != null">#{isDeleted},</if>
+         </trim>
+    </insert>
+
+    <update id="updateCgoTruckExtraPrice" parameterType="CgoTruckExtraPrice">
+        update cgo_truck_extra_price
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="truckOrderId != null">truck_order_id = #{truckOrderId},</if>
+            <if test="extraFeeName != null and extraFeeName != ''">extra_fee_name = #{extraFeeName},</if>
+            <if test="extraFee != null">extra_fee = #{extraFee},</if>
+            <if test="createTime != null">create_time = #{createTime},</if>
+            <if test="updateTime != null">update_time = #{updateTime},</if>
+            <if test="isDeleted != null">is_deleted = #{isDeleted},</if>
+        </trim>
+        where id = #{id}
+    </update>
+
+    <delete id="deleteCgoTruckExtraPriceById" parameterType="Long">
+        update cgo_truck_extra_price set is_deleted = 1 where id = #{id}
+    </delete>
+
+    <delete id="deleteCgoTruckExtraPriceByIds" parameterType="String">
+        update cgo_truck_extra_price set is_deleted = 1 where id in
+        <foreach item="id" collection="array" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </delete>
+
+    <delete id="deleteCgoTruckExtraPriceByOrderId" parameterType="String">
+        update cgo_truck_extra_price set is_deleted = 1 where truck_order_id = #{truckOrderId}
+    </delete>
+</mapper>

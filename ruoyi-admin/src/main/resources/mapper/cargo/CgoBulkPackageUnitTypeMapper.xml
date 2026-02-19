@@ -1,0 +1,107 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.cargo.mapper.CgoBulkPackageUnitTypeMapper">
+
+    <resultMap type="CgoBulkPackageUnitType" id="CgoBulkPackageUnitTypeResult">
+        <result property="id"    column="id"    />
+        <result property="packageType"    column="package_type"    />
+        <result property="defaultLength"    column="default_length"    />
+        <result property="defaultWidth"    column="default_width"    />
+        <result property="defaultHeight"    column="default_height"    />
+        <result property="defaultUnitWeight"    column="default_unit_weight"    />
+        <result property="maxLength"    column="max_length"    />
+        <result property="maxWidth"    column="max_width"    />
+        <result property="maxHeight"    column="max_height"    />
+        <result property="maxUnitWeight"    column="max_unit_weight"    />
+        <result property="isDeleted"    column="is_deleted"    />
+        <result property="createTime"    column="create_time"    />
+        <result property="updateTime"    column="update_time"    />
+    </resultMap>
+
+    <sql id="selectCgoBulkPackageUnitTypeVo">
+        select id, package_type, default_length, default_width, default_height, default_unit_weight,
+               max_length, max_width, max_height, max_unit_weight,
+               is_deleted, create_time, update_time
+        from cgo_bulk_package_unit_type
+    </sql>
+
+    <select id="selectCgoBulkPackageUnitTypeList" parameterType="CgoBulkPackageUnitType" resultMap="CgoBulkPackageUnitTypeResult">
+        <include refid="selectCgoBulkPackageUnitTypeVo"/>
+        <where>
+            is_deleted = 0
+            <if test="packageType != null and packageType != ''"> and package_type like concat('%', #{packageType}, '%')</if>
+        </where>
+        order by create_time asc
+    </select>
+
+    <select id="selectCgoBulkPackageUnitTypeById" parameterType="Long" resultMap="CgoBulkPackageUnitTypeResult">
+        <include refid="selectCgoBulkPackageUnitTypeVo"/>
+        where id = #{id} and is_deleted = 0
+    </select>
+
+    <select id="selectCgoBulkPackageUnitTypeByPackageType" parameterType="String" resultMap="CgoBulkPackageUnitTypeResult">
+        <include refid="selectCgoBulkPackageUnitTypeVo"/>
+        where is_deleted = 0 and package_type = #{packageType} limit 1
+    </select>
+
+    <insert id="insertCgoBulkPackageUnitType" parameterType="CgoBulkPackageUnitType" useGeneratedKeys="true" keyProperty="id">
+        insert into cgo_bulk_package_unit_type
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="packageType != null and packageType != ''">package_type,</if>
+            <if test="defaultLength != null">default_length,</if>
+            <if test="defaultWidth != null">default_width,</if>
+            <if test="defaultHeight != null">default_height,</if>
+            <if test="defaultUnitWeight != null">default_unit_weight,</if>
+            <if test="maxLength != null">max_length,</if>
+            <if test="maxWidth != null">max_width,</if>
+            <if test="maxHeight != null">max_height,</if>
+            <if test="maxUnitWeight != null">max_unit_weight,</if>
+            <if test="isDeleted != null">is_deleted,</if>
+            create_time
+        </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="packageType != null and packageType != ''">#{packageType},</if>
+            <if test="defaultLength != null">#{defaultLength},</if>
+            <if test="defaultWidth != null">#{defaultWidth},</if>
+            <if test="defaultHeight != null">#{defaultHeight},</if>
+            <if test="defaultUnitWeight != null">#{defaultUnitWeight},</if>
+            <if test="maxLength != null">#{maxLength},</if>
+            <if test="maxWidth != null">#{maxWidth},</if>
+            <if test="maxHeight != null">#{maxHeight},</if>
+            <if test="maxUnitWeight != null">#{maxUnitWeight},</if>
+            <if test="isDeleted != null">#{isDeleted},</if>
+            now()
+        </trim>
+    </insert>
+
+    <update id="updateCgoBulkPackageUnitType" parameterType="CgoBulkPackageUnitType">
+        update cgo_bulk_package_unit_type
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="packageType != null and packageType != ''">package_type = #{packageType},</if>
+            <if test="defaultLength != null">default_length = #{defaultLength},</if>
+            <if test="defaultWidth != null">default_width = #{defaultWidth},</if>
+            <if test="defaultHeight != null">default_height = #{defaultHeight},</if>
+            <if test="defaultUnitWeight != null">default_unit_weight = #{defaultUnitWeight},</if>
+            <if test="maxLength != null">max_length = #{maxLength},</if>
+            <if test="maxWidth != null">max_width = #{maxWidth},</if>
+            <if test="maxHeight != null">max_height = #{maxHeight},</if>
+            <if test="maxUnitWeight != null">max_unit_weight = #{maxUnitWeight},</if>
+            <if test="isDeleted != null">is_deleted = #{isDeleted},</if>
+            update_time = now()
+        </trim>
+        where id = #{id}
+    </update>
+
+    <delete id="deleteCgoBulkPackageUnitTypeById" parameterType="Long">
+        update cgo_bulk_package_unit_type set is_deleted = 1 where id = #{id}
+    </delete>
+
+    <delete id="deleteCgoBulkPackageUnitTypeByIds" parameterType="String">
+        update cgo_bulk_package_unit_type set is_deleted = 1 where id in
+        <foreach item="id" collection="array" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </delete>
+</mapper>

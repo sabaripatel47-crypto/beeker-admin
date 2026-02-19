@@ -1,0 +1,102 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.cargo.mapper.CgoCountryPhonePrefixMapper">
+    
+    <resultMap type="CgoCountryPhonePrefix" id="CgoCountryPhonePrefixResult">
+        <result property="id"    column="id"    />
+        <result property="countryCode"    column="country_code"    />
+        <result property="phonePrefix"    column="phone_prefix"    />
+        <result property="prefixNumeric"    column="prefix_numeric"    />
+        <result property="countryNameCn"    column="country_name_cn"    />
+        <result property="countryNameEn"    column="country_name_en"    />
+        <result property="createTime"    column="create_time"    />
+        <result property="updateTime"    column="update_time"    />
+        <result property="isDeleted"    column="is_deleted"    />
+        <result property="remark"    column="remark"    />
+    </resultMap>
+
+    <sql id="selectCgoCountryPhonePrefixVo">
+        select id, country_code, phone_prefix, prefix_numeric, country_name_cn, country_name_en, create_time, update_time, is_deleted, remark from cgo_country_phone_prefix
+    </sql>
+
+    <select id="selectCgoCountryPhonePrefixList" parameterType="CgoCountryPhonePrefix" resultMap="CgoCountryPhonePrefixResult">
+        <include refid="selectCgoCountryPhonePrefixVo"/>
+        <where>  
+            <if test="countryCode != null  and countryCode != ''"> and country_code = #{countryCode}</if>
+            <if test="phonePrefix != null  and phonePrefix != ''"> and phone_prefix like concat('%', #{phonePrefix}, '%')</if>
+            <if test="prefixNumeric != null  and prefixNumeric != ''"> and prefix_numeric = #{prefixNumeric}</if>
+            <if test="countryNameCn != null  and countryNameCn != ''"> and country_name_cn like concat('%', #{countryNameCn}, '%')</if>
+            <if test="countryNameEn != null  and countryNameEn != ''"> and country_name_en like concat('%', #{countryNameEn}, '%')</if>
+            <if test="isDeleted != null "> and is_deleted = #{isDeleted}</if>
+        </where>
+        order by create_time desc
+    </select>
+    
+    <select id="selectCgoCountryPhonePrefixById" parameterType="Integer" resultMap="CgoCountryPhonePrefixResult">
+        <include refid="selectCgoCountryPhonePrefixVo"/>
+        where id = #{id}
+    </select>
+
+    <!-- 只查询phonePrefix和countryNameCn -->
+    <select id="selectCgoCountryPhonePrefixSimpleList" resultMap="CgoCountryPhonePrefixResult">
+        select id, phone_prefix, country_name_cn from cgo_country_phone_prefix
+        where is_deleted = 0
+        order by country_name_cn
+    </select>
+        
+    <insert id="insertCgoCountryPhonePrefix" parameterType="CgoCountryPhonePrefix" useGeneratedKeys="true" keyProperty="id">
+        insert into cgo_country_phone_prefix
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="countryCode != null">country_code,</if>
+            <if test="phonePrefix != null">phone_prefix,</if>
+            <if test="prefixNumeric != null">prefix_numeric,</if>
+            <if test="countryNameCn != null">country_name_cn,</if>
+            <if test="countryNameEn != null">country_name_en,</if>
+            <if test="createTime != null">create_time,</if>
+            <if test="updateTime != null">update_time,</if>
+            <if test="isDeleted != null">is_deleted,</if>
+            <if test="remark != null">remark,</if>
+         </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="countryCode != null">#{countryCode},</if>
+            <if test="phonePrefix != null">#{phonePrefix},</if>
+            <if test="prefixNumeric != null">#{prefixNumeric},</if>
+            <if test="countryNameCn != null">#{countryNameCn},</if>
+            <if test="countryNameEn != null">#{countryNameEn},</if>
+            <if test="createTime != null">#{createTime},</if>
+            <if test="updateTime != null">#{updateTime},</if>
+            <if test="isDeleted != null">#{isDeleted},</if>
+            <if test="remark != null">#{remark},</if>
+         </trim>
+    </insert>
+
+    <update id="updateCgoCountryPhonePrefix" parameterType="CgoCountryPhonePrefix">
+        update cgo_country_phone_prefix
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="countryCode != null">country_code = #{countryCode},</if>
+            <if test="phonePrefix != null">phone_prefix = #{phonePrefix},</if>
+            <if test="prefixNumeric != null">prefix_numeric = #{prefixNumeric},</if>
+            <if test="countryNameCn != null">country_name_cn = #{countryNameCn},</if>
+            <if test="countryNameEn != null">country_name_en = #{countryNameEn},</if>
+            <if test="createTime != null">create_time = #{createTime},</if>
+            <if test="updateTime != null">update_time = #{updateTime},</if>
+            <if test="isDeleted != null">is_deleted = #{isDeleted},</if>
+            <if test="remark != null">remark = #{remark},</if>
+        </trim>
+        where id = #{id}
+    </update>
+
+    <delete id="deleteCgoCountryPhonePrefixById" parameterType="Integer">
+        update cgo_country_phone_prefix set is_deleted = 1 where id = #{id}
+    </delete>
+
+    <delete id="deleteCgoCountryPhonePrefixByIds" parameterType="String">
+        update cgo_country_phone_prefix set is_deleted = 1 where id in
+        <foreach item="id" collection="array" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </delete>
+</mapper>
+

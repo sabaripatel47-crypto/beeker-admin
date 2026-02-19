@@ -1,0 +1,99 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.cargo.mapper.CgoBulkBaseCoefficientMapper">
+    
+    <resultMap type="CgoBulkBaseCoefficient" id="CgoBulkBaseCoefficientResult">
+        <result property="id"    column="id"    />
+        <result property="baseExtraPrice"    column="base_extra_price"    />
+        <result property="lowestPriceThreshold"    column="lowest_price_threshold"    />
+        <result property="premiumExtraPrice"    column="premium_extra_price"    />
+        <result property="extraPricePerKm"    column="extra_price_per_km"    />
+        <result property="pricePerKm"    column="price_per_km"    />
+        <result property="priceBase"    column="price_base"    />
+        <result property="baseMileage"    column="base_mileage"    />
+        <result property="isDeleted"    column="is_deleted"    />
+        <result property="createTime"    column="create_time"    />
+        <result property="updateTime"    column="update_time"    />
+    </resultMap>
+
+    <sql id="selectCgoBulkBaseCoefficientVo">
+        select id, base_extra_price, lowest_price_threshold, premium_extra_price, extra_price_per_km, 
+               price_per_km, price_base, base_mileage, is_deleted, create_time, update_time
+        from cgo_bulk_base_coefficient
+    </sql>
+
+    <select id="selectCgoBulkBaseCoefficientList" parameterType="CgoBulkBaseCoefficient" resultMap="CgoBulkBaseCoefficientResult">
+        <include refid="selectCgoBulkBaseCoefficientVo"/>
+        <where>
+            is_deleted = 0
+        </where>
+        order by create_time desc
+    </select>
+    
+    <select id="selectCgoBulkBaseCoefficientById" parameterType="Long" resultMap="CgoBulkBaseCoefficientResult">
+        <include refid="selectCgoBulkBaseCoefficientVo"/>
+        where id = #{id} and is_deleted = 0
+    </select>
+
+    <select id="selectFirstValidCgoBulkBaseCoefficient" resultMap="CgoBulkBaseCoefficientResult">
+        <include refid="selectCgoBulkBaseCoefficientVo"/>
+        where is_deleted = 0
+        order by id asc
+        limit 1
+    </select>
+        
+    <insert id="insertCgoBulkBaseCoefficient" parameterType="CgoBulkBaseCoefficient" useGeneratedKeys="true" keyProperty="id">
+        insert into cgo_bulk_base_coefficient
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="baseExtraPrice != null">base_extra_price,</if>
+            <if test="lowestPriceThreshold != null">lowest_price_threshold,</if>
+            <if test="premiumExtraPrice != null">premium_extra_price,</if>
+            <if test="extraPricePerKm != null">extra_price_per_km,</if>
+            <if test="pricePerKm != null">price_per_km,</if>
+            <if test="priceBase != null">price_base,</if>
+            <if test="baseMileage != null">base_mileage,</if>
+            <if test="isDeleted != null">is_deleted,</if>
+            create_time
+        </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="baseExtraPrice != null">#{baseExtraPrice},</if>
+            <if test="lowestPriceThreshold != null">#{lowestPriceThreshold},</if>
+            <if test="premiumExtraPrice != null">#{premiumExtraPrice},</if>
+            <if test="extraPricePerKm != null">#{extraPricePerKm},</if>
+            <if test="pricePerKm != null">#{pricePerKm},</if>
+            <if test="priceBase != null">#{priceBase},</if>
+            <if test="baseMileage != null">#{baseMileage},</if>
+            <if test="isDeleted != null">#{isDeleted},</if>
+            now()
+        </trim>
+    </insert>
+
+    <update id="updateCgoBulkBaseCoefficient" parameterType="CgoBulkBaseCoefficient">
+        update cgo_bulk_base_coefficient
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="baseExtraPrice != null">base_extra_price = #{baseExtraPrice},</if>
+            <if test="lowestPriceThreshold != null">lowest_price_threshold = #{lowestPriceThreshold},</if>
+            <if test="premiumExtraPrice != null">premium_extra_price = #{premiumExtraPrice},</if>
+            <if test="extraPricePerKm != null">extra_price_per_km = #{extraPricePerKm},</if>
+            <if test="pricePerKm != null">price_per_km = #{pricePerKm},</if>
+            <if test="priceBase != null">price_base = #{priceBase},</if>
+            <if test="baseMileage != null">base_mileage = #{baseMileage},</if>
+            <if test="isDeleted != null">is_deleted = #{isDeleted},</if>
+            update_time = now()
+        </trim>
+        where id = #{id}
+    </update>
+
+    <delete id="deleteCgoBulkBaseCoefficientById" parameterType="Long">
+        update cgo_bulk_base_coefficient set is_deleted = 1 where id = #{id}
+    </delete>
+
+    <delete id="deleteCgoBulkBaseCoefficientByIds" parameterType="String">
+        update cgo_bulk_base_coefficient set is_deleted = 1 where id in 
+        <foreach item="id" collection="array" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </delete>
+</mapper>

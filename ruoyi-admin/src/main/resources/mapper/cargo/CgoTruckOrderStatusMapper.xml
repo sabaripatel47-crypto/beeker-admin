@@ -1,0 +1,70 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.cargo.mapper.CgoTruckOrderStatusMapper">
+    
+    <resultMap type="CgoTruckOrderStatus" id="CgoTruckOrderStatusResult">
+        <result property="id"    column="id"    />
+        <result property="statusType"    column="status_type"    />
+        <result property="createTime"    column="create_time"    />
+        <result property="updateTime"    column="update_time"    />
+        <result property="isDeleted"    column="is_deleted"    />
+    </resultMap>
+
+    <sql id="selectCgoTruckOrderStatusVo">
+        select id, status_type, create_time, update_time, is_deleted from cgo_truck_order_status
+    </sql>
+
+    <select id="selectCgoTruckOrderStatusList" parameterType="CgoTruckOrderStatus" resultMap="CgoTruckOrderStatusResult">
+        <include refid="selectCgoTruckOrderStatusVo"/>
+        <where>  
+            <if test="statusType != null  and statusType != ''"> and status_type = #{statusType}</if>
+            <if test="isDeleted != null "> and is_deleted = #{isDeleted}</if>
+        </where>
+        order by create_time desc
+    </select>
+    
+    <select id="selectCgoTruckOrderStatusById" parameterType="Long" resultMap="CgoTruckOrderStatusResult">
+        <include refid="selectCgoTruckOrderStatusVo"/>
+        where id = #{id}
+    </select>
+        
+    <insert id="insertCgoTruckOrderStatus" parameterType="CgoTruckOrderStatus" useGeneratedKeys="true" keyProperty="id">
+        insert into cgo_truck_order_status
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="statusType != null and statusType != ''">status_type,</if>
+            <if test="createTime != null">create_time,</if>
+            <if test="updateTime != null">update_time,</if>
+            <if test="isDeleted != null">is_deleted,</if>
+         </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="statusType != null and statusType != ''">#{statusType},</if>
+            <if test="createTime != null">#{createTime},</if>
+            <if test="updateTime != null">#{updateTime},</if>
+            <if test="isDeleted != null">#{isDeleted},</if>
+         </trim>
+    </insert>
+
+    <update id="updateCgoTruckOrderStatus" parameterType="CgoTruckOrderStatus">
+        update cgo_truck_order_status
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="statusType != null and statusType != ''">status_type = #{statusType},</if>
+            <if test="createTime != null">create_time = #{createTime},</if>
+            <if test="updateTime != null">update_time = #{updateTime},</if>
+            <if test="isDeleted != null">is_deleted = #{isDeleted},</if>
+        </trim>
+        where id = #{id}
+    </update>
+
+    <delete id="deleteCgoTruckOrderStatusById" parameterType="Long">
+        delete from cgo_truck_order_status where id = #{id}
+    </delete>
+
+    <delete id="deleteCgoTruckOrderStatusByIds" parameterType="String">
+        delete from cgo_truck_order_status where id in 
+        <foreach item="id" collection="array" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </delete>
+</mapper>

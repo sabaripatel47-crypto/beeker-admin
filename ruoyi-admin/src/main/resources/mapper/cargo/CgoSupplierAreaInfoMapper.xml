@@ -1,0 +1,93 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.cargo.mapper.CgoSupplierAreaInfoMapper">
+    
+    <resultMap type="CgoSupplierAreaInfo" id="CgoSupplierAreaInfoResult">
+        <result property="id"    column="id"    />
+        <result property="supplierId"    column="supplier_id"    />
+        <result property="supplierArea"    column="supplier_area"    />
+        <result property="isDeleted"    column="is_deleted"    />
+        <result property="createTime"    column="create_time"    />
+        <result property="updateTime"    column="update_time"    />
+    </resultMap>
+
+    <sql id="selectCgoSupplierAreaInfoVo">
+        select id, supplier_id, supplier_area, is_deleted, create_time, update_time from cgo_supplier_area_info
+    </sql>
+
+    <select id="selectCgoSupplierAreaInfoList" parameterType="CgoSupplierAreaInfo" resultMap="CgoSupplierAreaInfoResult">
+        <include refid="selectCgoSupplierAreaInfoVo"/>
+        <where>  
+            <if test="supplierId != null "> and supplier_id = #{supplierId}</if>
+            <if test="supplierArea != null  and supplierArea != ''"> and supplier_area = #{supplierArea}</if>
+            <if test="isDeleted != null "> and is_deleted = #{isDeleted}</if>
+        </where>
+    </select>
+    
+    <select id="selectCgoSupplierAreaInfoById" parameterType="Long" resultMap="CgoSupplierAreaInfoResult">
+        <include refid="selectCgoSupplierAreaInfoVo"/>
+        where id = #{id}
+    </select>
+
+    <select id="selectCgoSupplierAreaInfoBySupplierId" parameterType="Long" resultMap="CgoSupplierAreaInfoResult">
+        <include refid="selectCgoSupplierAreaInfoVo"/>
+        where supplier_id = #{supplierId} and is_deleted = 0
+    </select>
+
+    <select id="selectCgoSupplierAreaInfoBySupplierIds" parameterType="java.util.List" resultMap="CgoSupplierAreaInfoResult">
+        <include refid="selectCgoSupplierAreaInfoVo"/>
+        where is_deleted = 0
+        <if test="list != null and list.size() > 0">
+            and supplier_id in
+            <foreach item="supplierId" collection="list" open="(" separator="," close=")">
+                #{supplierId}
+            </foreach>
+        </if>
+    </select>
+        
+    <insert id="insertCgoSupplierAreaInfo" parameterType="CgoSupplierAreaInfo" useGeneratedKeys="true" keyProperty="id">
+        insert into cgo_supplier_area_info
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="supplierId != null">supplier_id,</if>
+            <if test="supplierArea != null and supplierArea != ''">supplier_area,</if>
+            <if test="isDeleted != null">is_deleted,</if>
+            <if test="createTime != null">create_time,</if>
+            <if test="updateTime != null">update_time,</if>
+         </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="supplierId != null">#{supplierId},</if>
+            <if test="supplierArea != null and supplierArea != ''">#{supplierArea},</if>
+            <if test="isDeleted != null">#{isDeleted},</if>
+            <if test="createTime != null">#{createTime},</if>
+            <if test="updateTime != null">#{updateTime},</if>
+         </trim>
+    </insert>
+
+    <update id="updateCgoSupplierAreaInfo" parameterType="CgoSupplierAreaInfo">
+        update cgo_supplier_area_info
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="supplierId != null">supplier_id = #{supplierId},</if>
+            <if test="supplierArea != null and supplierArea != ''">supplier_area = #{supplierArea},</if>
+            <if test="isDeleted != null">is_deleted = #{isDeleted},</if>
+            <if test="updateTime != null">update_time = #{updateTime},</if>
+        </trim>
+        where id = #{id}
+    </update>
+
+    <delete id="deleteCgoSupplierAreaInfoById" parameterType="Long">
+        delete from cgo_supplier_area_info where id = #{id}
+    </delete>
+
+    <delete id="deleteCgoSupplierAreaInfoBySupplierId" parameterType="Long">
+        delete from cgo_supplier_area_info where supplier_id = #{supplierId}
+    </delete>
+
+    <delete id="deleteCgoSupplierAreaInfoByIds" parameterType="String">
+        delete from cgo_supplier_area_info where id in 
+        <foreach item="id" collection="array" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </delete>
+</mapper>

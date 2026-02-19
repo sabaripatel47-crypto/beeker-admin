@@ -1,0 +1,77 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.cargo.mapper.CgoShippingLineMapper">
+    
+    <resultMap type="CgoShippingLine" id="CgoShippingLineResult">
+        <result property="id"    column="id"    />
+        <result property="shippingLineCode"    column="shipping_line_code"    />
+        <result property="shippingLineName"    column="shipping_line_name"    />
+        <result property="createTime"    column="create_time"    />
+        <result property="updateTime"    column="update_time"    />
+        <result property="isDeleted"    column="is_deleted"    />
+    </resultMap>
+
+    <sql id="selectCgoShippingLineVo">
+        select id, shipping_line_code, shipping_line_name, create_time, update_time from cgo_shipping_line
+    </sql>
+
+    <select id="selectCgoShippingLineList" parameterType="CgoShippingLine" resultMap="CgoShippingLineResult">
+        <include refid="selectCgoShippingLineVo"/>
+        <where>
+            is_deleted = 0
+            <if test="shippingLineCode != null  and shippingLineCode != ''"> and shipping_line_code = #{shippingLineCode}</if>
+            <if test="shippingLineName != null  and shippingLineName != ''"> and shipping_line_name like concat('%', #{shippingLineName}, '%')</if>
+        </where>
+    </select>
+    
+    <select id="selectCgoShippingLineById" parameterType="Long" resultMap="CgoShippingLineResult">
+        <include refid="selectCgoShippingLineVo"/>
+        <where>
+            is_deleted = 0
+            and id = #{id}
+        </where>
+    </select>
+
+    <insert id="insertCgoShippingLine" parameterType="CgoShippingLine" useGeneratedKeys="true" keyProperty="id">
+        insert into cgo_shipping_line
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="shippingLineCode != null and shippingLineCode != ''">shipping_line_code,</if>
+            <if test="shippingLineName != null and shippingLineName != ''">shipping_line_name,</if>
+            <if test="createTime != null">create_time,</if>
+            <if test="updateTime != null">update_time,</if>
+            <if test="isDeleted != null">is_deleted,</if>
+         </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="shippingLineCode != null and shippingLineCode != ''">#{shippingLineCode},</if>
+            <if test="shippingLineName != null and shippingLineName != ''">#{shippingLineName},</if>
+            <if test="createTime != null">#{createTime},</if>
+            <if test="updateTime != null">#{updateTime},</if>
+            <if test="isDeleted != null">#{isDeleted},</if>
+         </trim>
+    </insert>
+
+    <update id="updateCgoShippingLine" parameterType="CgoShippingLine">
+        update cgo_shipping_line
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="shippingLineCode != null and shippingLineCode != ''">shipping_line_code = #{shippingLineCode},</if>
+            <if test="shippingLineName != null and shippingLineName != ''">shipping_line_name = #{shippingLineName},</if>
+            <if test="createTime != null">create_time = #{createTime},</if>
+            <if test="updateTime != null">update_time = #{updateTime},</if>
+            <if test="isDeleted != null">is_deleted = #{isDeleted},</if>
+        </trim>
+        where id = #{id}
+    </update>
+
+    <update id="deleteCgoShippingLineById" parameterType="Long">
+        update cgo_shipping_line set is_deleted = 1 where id = #{id}
+    </update>
+
+    <update id="deleteCgoShippingLineByIds" parameterType="String">
+        update cgo_shipping_line set is_deleted = 1 where id in
+        <foreach item="id" collection="array" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </update>
+</mapper>

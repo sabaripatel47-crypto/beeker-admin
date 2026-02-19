@@ -1,0 +1,95 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.cargo.mapper.CgoBulkCountryCoefficientMapper">
+    
+    <resultMap type="CgoBulkCountryCoefficient" id="CgoBulkCountryCoefficientResult">
+        <result property="id"    column="id"    />
+        <result property="countryCode"    column="country_code"    />
+        <result property="countryName"    column="country_name"    />
+        <result property="costCoefficient"    column="cost_coefficient"    />
+        <result property="fixedFeeAmount"    column="fixed_fee_amount"    />
+        <result property="startPrice"    column="start_price"    />
+        <result property="isDeleted"    column="is_deleted"    />
+        <result property="createTime"    column="create_time"    />
+        <result property="updateTime"    column="update_time"    />
+    </resultMap>
+
+    <sql id="selectCgoBulkCountryCoefficientVo">
+        select id, country_code, country_name, cost_coefficient, fixed_fee_amount, start_price, is_deleted, create_time, update_time 
+        from cgo_bulk_country_coefficient
+    </sql>
+
+    <select id="selectCgoBulkCountryCoefficientList" parameterType="CgoBulkCountryCoefficient" resultMap="CgoBulkCountryCoefficientResult">
+        <include refid="selectCgoBulkCountryCoefficientVo"/>
+        <where>
+            is_deleted = 0
+            <if test="countryCode != null and countryCode != ''"> and country_code = #{countryCode}</if>
+            <if test="countryName != null and countryName != ''"> and country_name like concat('%', #{countryName}, '%')</if>
+        </where>
+        order by create_time desc
+    </select>
+    
+    <select id="selectCgoBulkCountryCoefficientById" parameterType="Long" resultMap="CgoBulkCountryCoefficientResult">
+        <include refid="selectCgoBulkCountryCoefficientVo"/>
+        where id = #{id} and is_deleted = 0
+    </select>
+
+    <select id="selectCgoBulkCountryCoefficientByCountryCode" parameterType="String" resultMap="CgoBulkCountryCoefficientResult">
+        <include refid="selectCgoBulkCountryCoefficientVo"/>
+        where country_code = #{countryCode} and is_deleted = 0
+    </select>
+
+    <select id="selectCgoBulkCountryCoefficientByCountryName" parameterType="String" resultMap="CgoBulkCountryCoefficientResult">
+        <include refid="selectCgoBulkCountryCoefficientVo"/>
+        where country_name = #{countryName} and is_deleted = 0
+    </select>
+        
+    <insert id="insertCgoBulkCountryCoefficient" parameterType="CgoBulkCountryCoefficient" useGeneratedKeys="true" keyProperty="id">
+        insert into cgo_bulk_country_coefficient
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="countryCode != null and countryCode != ''">country_code,</if>
+            <if test="countryName != null and countryName != ''">country_name,</if>
+            <if test="costCoefficient != null">cost_coefficient,</if>
+            <if test="fixedFeeAmount != null">fixed_fee_amount,</if>
+            <if test="startPrice != null">start_price,</if>
+            <if test="isDeleted != null">is_deleted,</if>
+            create_time
+        </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="countryCode != null and countryCode != ''">#{countryCode},</if>
+            <if test="countryName != null and countryName != ''">#{countryName},</if>
+            <if test="costCoefficient != null">#{costCoefficient},</if>
+            <if test="fixedFeeAmount != null">#{fixedFeeAmount},</if>
+            <if test="startPrice != null">#{startPrice},</if>
+            <if test="isDeleted != null">#{isDeleted},</if>
+            now()
+        </trim>
+    </insert>
+
+    <update id="updateCgoBulkCountryCoefficient" parameterType="CgoBulkCountryCoefficient">
+        update cgo_bulk_country_coefficient
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="countryCode != null and countryCode != ''">country_code = #{countryCode},</if>
+            <if test="countryName != null and countryName != ''">country_name = #{countryName},</if>
+            <if test="costCoefficient != null">cost_coefficient = #{costCoefficient},</if>
+            <if test="fixedFeeAmount != null">fixed_fee_amount = #{fixedFeeAmount},</if>
+            <if test="startPrice != null">start_price = #{startPrice},</if>
+            <if test="isDeleted != null">is_deleted = #{isDeleted},</if>
+            update_time = now()
+        </trim>
+        where id = #{id}
+    </update>
+
+    <delete id="deleteCgoBulkCountryCoefficientById" parameterType="Long">
+        update cgo_bulk_country_coefficient set is_deleted = 1 where id = #{id}
+    </delete>
+
+    <delete id="deleteCgoBulkCountryCoefficientByIds" parameterType="String">
+        update cgo_bulk_country_coefficient set is_deleted = 1 where id in 
+        <foreach item="id" collection="array" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </delete>
+</mapper>

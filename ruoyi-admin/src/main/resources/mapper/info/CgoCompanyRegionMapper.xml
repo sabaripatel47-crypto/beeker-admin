@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.cargo.mapper.CgoCompanyRegionMapper">
+
+    <select id="selectRegionById" parameterType="long" resultType="com.ruoyi.cargo.domain.CgoCompanyRegion">
+        SELECT * FROM cgo_company_region WHERE id = #{id} and is_deleted = 0
+    </select>
+
+    <select id="selectRegionList" parameterType="com.ruoyi.cargo.domain.CgoCompanyRegion" resultType="com.ruoyi.cargo.domain.CgoCompanyRegion">
+        SELECT * FROM cgo_company_region
+        <where>
+            is_deleted = 0
+            <if test="name != null and name != ''"> AND name LIKE concat('%', #{name}, '%')</if>
+            <if test="level != null"> AND level = #{level}</if>
+        </where>
+    </select>
+
+    <insert id="insertRegion" parameterType="com.ruoyi.cargo.domain.CgoCompanyRegion">
+        INSERT INTO cgo_company_region (name, parent_id, level, code, create_time, update_time)
+        VALUES (#{name}, #{parentId}, #{level}, #{code}, NOW(), NOW())
+    </insert>
+
+    <update id="updateRegion" parameterType="com.ruoyi.cargo.domain.CgoCompanyRegion">
+        UPDATE cgo_company_region
+        SET name = #{name},
+        parent_id = #{parentId},
+        level = #{level},
+        code = #{code},
+        update_time = NOW()
+        WHERE id = #{id}
+    </update>
+
+    <delete id="deleteRegionById" parameterType="long">
+        DELETE FROM cgo_company_region WHERE id = #{id}
+    </delete>
+
+    <delete id="deleteRegionByIds" parameterType="long">
+        DELETE FROM cgo_company_region WHERE id IN
+        <foreach collection="array" item="id" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </delete>
+
+    <select id="existsById" parameterType="long" resultType="boolean">
+        SELECT COUNT(1) > 0 FROM cgo_company_region WHERE id = #{id}
+    </select>
+
+    <select id="existsByParentId" parameterType="long" resultType="boolean">
+        SELECT COUNT(1) > 0 FROM cgo_company_region WHERE parent_id = #{parentId}
+    </select>
+</mapper>

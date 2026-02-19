@@ -1,0 +1,127 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.cargo.mapper.CgoBulkCargoDetailMapper">
+    
+    <resultMap type="CgoBulkCargoDetail" id="CgoBulkCargoDetailResult">
+        <result property="id"    column="id"    />
+        <result property="bulkOrderId"    column="bulk_order_id"    />
+        <result property="cargoCount"    column="cargo_count"    />
+        <result property="packageType"    column="package_type"    />
+        <result property="cargoLength"    column="cargo_length"    />
+        <result property="cargoWidth"    column="cargo_width"    />
+        <result property="cargoHeight"    column="cargo_height"    />
+        <result property="cargoUnitWeight"    column="cargo_unit_weight"    />
+        <result property="isStack"    column="is_stack"    />
+        <result property="isDeleted"    column="is_deleted"    />
+        <result property="createTime"    column="create_time"    />
+        <result property="updateTime"    column="update_time"    />
+    </resultMap>
+
+    <sql id="selectCgoBulkCargoDetailVo">
+        select id, bulk_order_id, cargo_count, package_type, cargo_length, cargo_width, 
+               cargo_height, cargo_unit_weight, is_stack, is_deleted, create_time, update_time 
+        from cgo_bulk_cargo_detail
+    </sql>
+
+    <select id="selectCgoBulkCargoDetailList" parameterType="CgoBulkCargoDetail" resultMap="CgoBulkCargoDetailResult">
+        <include refid="selectCgoBulkCargoDetailVo"/>
+        <where>
+            is_deleted = 0
+            <if test="bulkOrderId != null and bulkOrderId != ''"> and bulk_order_id = #{bulkOrderId}</if>
+            <if test="packageType != null"> and package_type = #{packageType}</if>
+        </where>
+        order by create_time desc
+    </select>
+    
+    <select id="selectCgoBulkCargoDetailById" parameterType="Long" resultMap="CgoBulkCargoDetailResult">
+        <include refid="selectCgoBulkCargoDetailVo"/>
+        where id = #{id} and is_deleted = 0
+    </select>
+
+    <select id="selectCgoBulkCargoDetailByOrderId" parameterType="String" resultMap="CgoBulkCargoDetailResult">
+        <include refid="selectCgoBulkCargoDetailVo"/>
+        where bulk_order_id = #{bulkOrderId} and is_deleted = 0
+        order by create_time desc
+    </select>
+
+    <select id="selectCgoBulkCargoDetailByOrderIds" parameterType="java.util.List" resultMap="CgoBulkCargoDetailResult">
+        <include refid="selectCgoBulkCargoDetailVo"/>
+        where is_deleted = 0
+        <if test="list != null and list.size() > 0">
+            and bulk_order_id in
+            <foreach item="bulkOrderId" collection="list" open="(" separator="," close=")">
+                #{bulkOrderId}
+            </foreach>
+        </if>
+        order by create_time desc
+    </select>
+
+        
+    <insert id="insertCgoBulkCargoDetail" parameterType="CgoBulkCargoDetail" useGeneratedKeys="true" keyProperty="id">
+        insert into cgo_bulk_cargo_detail
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="bulkOrderId != null and bulkOrderId != ''">bulk_order_id,</if>
+            <if test="cargoCount != null">cargo_count,</if>
+            <if test="packageType != null">package_type,</if>
+            <if test="cargoLength != null">cargo_length,</if>
+            <if test="cargoWidth != null">cargo_width,</if>
+            <if test="cargoHeight != null">cargo_height,</if>
+            <if test="cargoUnitWeight != null">cargo_unit_weight,</if>
+            <if test="isStack != null">is_stack,</if>
+            <if test="isDeleted != null">is_deleted,</if>
+            create_time
+        </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="bulkOrderId != null and bulkOrderId != ''">#{bulkOrderId},</if>
+            <if test="cargoCount != null">#{cargoCount},</if>
+            <if test="packageType != null">#{packageType},</if>
+            <if test="cargoLength != null">#{cargoLength},</if>
+            <if test="cargoWidth != null">#{cargoWidth},</if>
+            <if test="cargoHeight != null">#{cargoHeight},</if>
+            <if test="cargoUnitWeight != null">#{cargoUnitWeight},</if>
+            <if test="isStack != null">#{isStack},</if>
+            <if test="isDeleted != null">#{isDeleted},</if>
+            now()
+        </trim>
+    </insert>
+
+    <insert id="batchInsertCgoBulkCargoDetail" parameterType="java.util.List">
+        insert into cgo_bulk_cargo_detail (bulk_order_id, cargo_count, package_type, cargo_length, 
+               cargo_width, cargo_height, cargo_unit_weight, is_stack, is_deleted, create_time)
+        values
+        <foreach collection="list" item="item" separator=",">
+            (#{item.bulkOrderId}, #{item.cargoCount}, #{item.packageType}, #{item.cargoLength}, 
+             #{item.cargoWidth}, #{item.cargoHeight}, #{item.cargoUnitWeight}, #{item.isStack}, 0, now())
+        </foreach>
+    </insert>
+
+    <update id="updateCgoBulkCargoDetail" parameterType="CgoBulkCargoDetail">
+        update cgo_bulk_cargo_detail
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="bulkOrderId != null and bulkOrderId != ''">bulk_order_id = #{bulkOrderId},</if>
+            <if test="cargoCount != null">cargo_count = #{cargoCount},</if>
+            <if test="packageType != null">package_type = #{packageType},</if>
+            <if test="cargoLength != null">cargo_length = #{cargoLength},</if>
+            <if test="cargoWidth != null">cargo_width = #{cargoWidth},</if>
+            <if test="cargoHeight != null">cargo_height = #{cargoHeight},</if>
+            <if test="cargoUnitWeight != null">cargo_unit_weight = #{cargoUnitWeight},</if>
+            <if test="isStack != null">is_stack = #{isStack},</if>
+            <if test="isDeleted != null">is_deleted = #{isDeleted},</if>
+            update_time = now()
+        </trim>
+        where id = #{id}
+    </update>
+
+    <delete id="deleteCgoBulkCargoDetailById" parameterType="Long">
+        update cgo_bulk_cargo_detail set is_deleted = 1 where id = #{id}
+    </delete>
+
+    <delete id="deleteCgoBulkCargoDetailByIds" parameterType="String">
+        update cgo_bulk_cargo_detail set is_deleted = 1 where id in 
+        <foreach item="id" collection="array" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </delete>
+</mapper>

@@ -1,0 +1,114 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.cargo.mapper.CgoBulkOrderRecordMapper">
+    
+    <resultMap type="CgoBulkOrderRecord" id="CgoBulkOrderRecordResult">
+        <result property="id"    column="id"    />
+        <result property="bulkOrderId"    column="bulk_order_id"    />
+        <result property="operatorId"    column="operator_id"    />
+        <result property="operatorType"    column="operator_type"    />
+        <result property="operateType"    column="operate_type"    />
+        <result property="beforeOperate"    column="before_operate"    />
+        <result property="afterOperate"    column="after_operate"    />
+        <result property="operatorRemark"    column="operator_remark"    />
+        <result property="isDeleted"    column="is_deleted"    />
+        <result property="createTime"    column="create_time"    />
+        <result property="updateTime"    column="update_time"    />
+    </resultMap>
+
+    <sql id="selectCgoBulkOrderRecordVo">
+        select id, bulk_order_id, operator_id, operator_type, operate_type, before_operate, after_operate, operator_remark, is_deleted, create_time, update_time from cgo_bulk_order_record
+    </sql>
+
+    <select id="selectCgoBulkOrderRecordList" parameterType="CgoBulkOrderRecord" resultMap="CgoBulkOrderRecordResult">
+        <include refid="selectCgoBulkOrderRecordVo"/>
+        <where>  
+            <if test="bulkOrderId != null  and bulkOrderId != ''"> and bulk_order_id = #{bulkOrderId}</if>
+            <if test="operatorId != null "> and operator_id = #{operatorId}</if>
+            <if test="operatorType != null  and operatorType != ''"> and operator_type = #{operatorType}</if>
+            <if test="operateType != null  and operateType != ''"> and operate_type = #{operateType}</if>
+            <if test="beforeOperate != null  and beforeOperate != ''"> and before_operate = #{beforeOperate}</if>
+            <if test="afterOperate != null  and afterOperate != ''"> and after_operate = #{afterOperate}</if>
+            <if test="operatorRemark != null  and operatorRemark != ''"> and operator_remark = #{operatorRemark}</if>
+            and is_deleted = 0
+        </where>
+        order by create_time desc
+    </select>
+    
+    <select id="selectCgoBulkOrderRecordById" parameterType="Long" resultMap="CgoBulkOrderRecordResult">
+        <include refid="selectCgoBulkOrderRecordVo"/>
+        where id = #{id} and is_deleted = 0
+    </select>
+
+    <select id="selectCgoBulkOrderRecordByOrderId" parameterType="String" resultMap="CgoBulkOrderRecordResult">
+        <include refid="selectCgoBulkOrderRecordVo"/>
+        where bulk_order_id = #{bulkOrderId} and is_deleted = 0
+        order by create_time desc
+    </select>
+        
+    <insert id="insertCgoBulkOrderRecord" parameterType="CgoBulkOrderRecord" useGeneratedKeys="true" keyProperty="id">
+        insert into cgo_bulk_order_record
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="bulkOrderId != null and bulkOrderId != ''">bulk_order_id,</if>
+            <if test="operatorId != null">operator_id,</if>
+            <if test="operatorType != null and operatorType != ''">operator_type,</if>
+            <if test="operateType != null and operateType != ''">operate_type,</if>
+            <if test="beforeOperate != null">before_operate,</if>
+            <if test="afterOperate != null">after_operate,</if>
+            <if test="operatorRemark != null">operator_remark,</if>
+            <if test="isDeleted != null">is_deleted,</if>
+            <if test="createTime != null">create_time,</if>
+            <if test="updateTime != null">update_time,</if>
+         </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="bulkOrderId != null and bulkOrderId != ''">#{bulkOrderId},</if>
+            <if test="operatorId != null">#{operatorId},</if>
+            <if test="operatorType != null and operatorType != ''">#{operatorType},</if>
+            <if test="operateType != null and operateType != ''">#{operateType},</if>
+            <if test="beforeOperate != null">#{beforeOperate},</if>
+            <if test="afterOperate != null">#{afterOperate},</if>
+            <if test="operatorRemark != null">#{operatorRemark},</if>
+            <if test="isDeleted != null">#{isDeleted},</if>
+            <if test="createTime != null">#{createTime},</if>
+            <if test="updateTime != null">#{updateTime},</if>
+         </trim>
+    </insert>
+
+    <update id="updateCgoBulkOrderRecord" parameterType="CgoBulkOrderRecord">
+        update cgo_bulk_order_record
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="bulkOrderId != null and bulkOrderId != ''">bulk_order_id = #{bulkOrderId},</if>
+            <if test="operatorId != null">operator_id = #{operatorId},</if>
+            <if test="operatorType != null and operatorType != ''">operator_type = #{operatorType},</if>
+            <if test="operateType != null and operateType != ''">operate_type = #{operateType},</if>
+            <if test="beforeOperate != null">before_operate = #{beforeOperate},</if>
+            <if test="afterOperate != null">after_operate = #{afterOperate},</if>
+            <if test="operatorRemark != null">operator_remark = #{operatorRemark},</if>
+            <if test="isDeleted != null">is_deleted = #{isDeleted},</if>
+            <if test="updateTime != null">update_time = #{updateTime},</if>
+        </trim>
+        where id = #{id}
+    </update>
+
+    <delete id="deleteCgoBulkOrderRecordById" parameterType="Long">
+        update cgo_bulk_order_record set is_deleted = 1 where id = #{id}
+    </delete>
+
+    <delete id="deleteCgoBulkOrderRecordByIds" parameterType="String">
+        update cgo_bulk_order_record set is_deleted = 1 where id in 
+        <foreach item="id" collection="array" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </delete>
+
+    <select id="selectLatestByOrderIdAndAfterOperate" resultMap="CgoBulkOrderRecordResult">
+        <include refid="selectCgoBulkOrderRecordVo"/>
+        where bulk_order_id = #{bulkOrderId}
+          and after_operate = #{afterOperate}
+          and is_deleted = 0
+        order by create_time desc
+        limit 1
+    </select>
+</mapper>

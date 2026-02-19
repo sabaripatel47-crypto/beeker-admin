@@ -1,0 +1,195 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.cargo.mapper.CgoTruckOrderInfoMapper">
+    
+    <resultMap type="CgoTruckOrderInfo" id="CgoTruckOrderInfoResult">
+        <result property="id"    column="id"    />
+        <result property="truckOrderId"    column="truck_order_id"    />
+        <result property="customerEmail"    column="customer_email"    />
+        <result property="customerName"    column="customer_name"    />
+        <result property="customerCompany"    column="customer_company"    />
+        <result property="customerId"    column="customer_id"    />
+        <result property="transportType"    column="transport_type"    />
+        <result property="isMultiple"    column="is_multiple"    />
+        <result property="truckOrderStatus"    column="truck_order_status"    />
+        <result property="truckOrderStatusInfo"    column="truck_order_status_info"    />
+        <result property="truckOrderRemark"    column="truck_order_remark"    />
+        <result property="creator"    column="creator"    />
+        <result property="isDeleted"    column="is_deleted"    />
+        <result property="createTime"    column="create_time"    />
+        <result property="updateTime"    column="update_time"    />
+    </resultMap>
+
+    <resultMap type="CgoTruckOrderInfo" id="CgoTruckOrderInfoWithExtraFeesResult" extends="CgoTruckOrderInfoResult">
+        <collection property="extraFees" ofType="CgoTruckExtraPrice">
+            <result property="id" column="extra_fee_id"/>
+            <result property="truckOrderId" column="extra_fee_truck_order_id"/>
+            <result property="extraFeeName" column="extra_fee_name"/>
+            <result property="extraFee" column="extra_fee"/>
+            <result property="createTime" column="extra_fee_create_time"/>
+            <result property="updateTime" column="extra_fee_update_time"/>
+            <result property="isDeleted" column="extra_fee_is_deleted"/>
+        </collection>
+    </resultMap>
+
+    <sql id="selectCgoTruckOrderInfoVo">
+        select id, truck_order_id, customer_email, customer_name, customer_company, customer_id, transport_type, is_multiple, truck_order_status, truck_order_status_info, truck_order_remark, creator, is_deleted, create_time, update_time from cgo_truck_order_info
+    </sql>
+
+    <select id="selectCgoTruckOrderInfoList" parameterType="CgoTruckOrderInfo" resultMap="CgoTruckOrderInfoResult">
+        <include refid="selectCgoTruckOrderInfoVo"/>
+        <where>
+            is_deleted = 0
+            <if test="truckOrderId != null  and truckOrderId != ''"> and truck_order_id = #{truckOrderId}</if>
+            <if test="customerEmail != null  and customerEmail != ''"> and customer_email = #{customerEmail}</if>
+            <if test="customerName != null  and customerName != ''"> and customer_name like concat('%', #{customerName}, '%')</if>
+            <if test="customerCompany != null  and customerCompany != ''"> and customer_company like concat('%', #{customerCompany}, '%')</if>
+            <if test="transportType != null "> and transport_type = #{transportType}</if>
+            <if test="isMultiple != null "> and is_multiple = #{isMultiple}</if>
+            <if test="truckOrderStatus != null  and truckOrderStatus != ''"> and truck_order_status = #{truckOrderStatus}</if>
+        </where>
+        order by create_time desc
+    </select>
+
+    <select id="selectCgoTruckOrderInfoListWithExtraFees" parameterType="CgoTruckOrderInfo" resultMap="CgoTruckOrderInfoResult">
+        <include refid="selectCgoTruckOrderInfoVo"/>
+        <where>
+            is_deleted = 0
+            <if test="truckOrderId != null  and truckOrderId != ''"> and truck_order_id like concat('%', #{truckOrderId}, '%')</if>
+            <if test="customerEmail != null  and customerEmail != ''"> and customer_email = #{customerEmail}</if>
+            <if test="customerName != null  and customerName != ''"> and customer_name like concat('%', #{customerName}, '%')</if>
+            <if test="customerCompany != null  and customerCompany != ''"> and customer_company like concat('%', #{customerCompany}, '%')</if>
+            <if test="transportType != null "> and transport_type = #{transportType}</if>
+            <if test="isMultiple != null "> and is_multiple = #{isMultiple}</if>
+            <if test="truckOrderStatus != null  and truckOrderStatus != ''"> and truck_order_status = #{truckOrderStatus}</if>
+            <if test="params.beginTime != null and params.beginTime != ''"> and DATE_FORMAT(create_time,'%Y-%m-%d') &gt;= DATE_FORMAT(#{params.beginTime},'%Y-%m-%d')</if>
+            <if test="params.endTime != null and params.endTime != ''"> and DATE_FORMAT(create_time,'%Y-%m-%d') &lt;= DATE_FORMAT(#{params.endTime},'%Y-%m-%d')</if>
+        </where>
+        order by create_time desc
+    </select>
+    
+    <select id="selectCgoTruckOrderInfoById" parameterType="Long" resultMap="CgoTruckOrderInfoWithExtraFeesResult">
+        select 
+            toi.id, toi.truck_order_id, toi.customer_email, toi.customer_name, toi.customer_company, 
+            toi.customer_id, toi.transport_type, toi.is_multiple, toi.truck_order_status, 
+            toi.truck_order_status_info, toi.truck_order_remark, toi.creator, toi.is_deleted, toi.create_time, toi.update_time,
+            tep.id as extra_fee_id, tep.truck_order_id as extra_fee_truck_order_id, 
+            tep.extra_fee_name, tep.extra_fee, tep.create_time as extra_fee_create_time, 
+            tep.update_time as extra_fee_update_time, tep.is_deleted as extra_fee_is_deleted
+        from cgo_truck_order_info toi
+        left join cgo_truck_extra_price tep on toi.truck_order_id = tep.truck_order_id and tep.is_deleted = 0
+        where toi.id = #{id} and toi.is_deleted = 0
+    </select>
+
+    <select id="selectCgoTruckOrderInfoByOrderId" parameterType="String" resultMap="CgoTruckOrderInfoWithExtraFeesResult">
+        select 
+            toi.id, toi.truck_order_id, toi.customer_email, toi.customer_name, toi.customer_company, 
+            toi.customer_id, toi.transport_type, toi.is_multiple, toi.truck_order_status, 
+            toi.truck_order_status_info, toi.truck_order_remark, toi.creator, toi.is_deleted, toi.create_time, toi.update_time,
+            tep.id as extra_fee_id, tep.truck_order_id as extra_fee_truck_order_id, 
+            tep.extra_fee_name, tep.extra_fee, tep.create_time as extra_fee_create_time, 
+            tep.update_time as extra_fee_update_time, tep.is_deleted as extra_fee_is_deleted
+        from cgo_truck_order_info toi
+        left join cgo_truck_extra_price tep on toi.truck_order_id = tep.truck_order_id and tep.is_deleted = 0
+        where toi.truck_order_id = #{truckOrderId} and toi.is_deleted = 0
+    </select>
+
+    <select id="selectCgoTruckOrderInfoByCustomerEmail" parameterType="String" resultMap="CgoTruckOrderInfoResult">
+        <include refid="selectCgoTruckOrderInfoVo"/>
+        where customer_email = #{customerEmail} and is_deleted = 0
+        order by crete_time desc
+    </select>
+
+    <select id="selectCgoTruckOrderInfoByOrderIdLike" resultMap="CgoTruckOrderInfoResult">
+        <include refid="selectCgoTruckOrderInfoVo"/>
+        where is_deleted = 0
+        <if test="orderIdKeyword != null and orderIdKeyword != ''">
+            and truck_order_id like concat('%', #{orderIdKeyword}, '%')
+        </if>
+        <if test="companyName != null and companyName != ''">
+            and customer_company like concat('%', #{companyName}, '%')
+        </if>
+        order by create_time desc
+    </select>
+
+    <insert id="insertCgoTruckOrderInfo" parameterType="CgoTruckOrderInfo" useGeneratedKeys="true" keyProperty="id">
+        insert into cgo_truck_order_info
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="truckOrderId != null">truck_order_id,</if>
+            <if test="customerEmail != null">customer_email,</if>
+            <if test="customerName != null">customer_name,</if>
+            <if test="customerCompany != null">customer_company,</if>
+            <if test="customerId != null">customer_id,</if>
+            <if test="transportType != null">transport_type,</if>
+            <if test="isMultiple != null">is_multiple,</if>
+            <if test="truckOrderStatus != null">truck_order_status,</if>
+            <if test="truckOrderStatusInfo != null">truck_order_status_info,</if>
+            <if test="truckOrderRemark != null">truck_order_remark,</if>
+            <if test="creator != null">creator,</if>
+            <if test="isDeleted != null">is_deleted,</if>
+            create_time
+         </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="truckOrderId != null">#{truckOrderId},</if>
+            <if test="customerEmail != null">#{customerEmail},</if>
+            <if test="customerName != null">#{customerName},</if>
+            <if test="customerCompany != null">#{customerCompany},</if>
+            <if test="customerId != null">#{customerId},</if>
+            <if test="transportType != null">#{transportType},</if>
+            <if test="isMultiple != null">#{isMultiple},</if>
+            <if test="truckOrderStatus != null">#{truckOrderStatus},</if>
+            <if test="truckOrderStatusInfo != null">#{truckOrderStatusInfo},</if>
+            <if test="truckOrderRemark != null">#{truckOrderRemark},</if>
+            <if test="creator != null">#{creator},</if>
+            <if test="isDeleted != null">#{isDeleted},</if>
+            now()
+         </trim>
+    </insert>
+
+    <update id="updateCgoTruckOrderInfo" parameterType="CgoTruckOrderInfo">
+        update cgo_truck_order_info
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="truckOrderId != null">truck_order_id = #{truckOrderId},</if>
+            <if test="customerEmail != null">customer_email = #{customerEmail},</if>
+            <if test="customerName != null">customer_name = #{customerName},</if>
+            <if test="customerCompany != null">customer_company = #{customerCompany},</if>
+            <if test="customerId != null">customer_id = #{customerId},</if>
+            <if test="transportType != null">transport_type = #{transportType},</if>
+            <if test="isMultiple != null">is_multiple = #{isMultiple},</if>
+            <if test="truckOrderStatus != null">truck_order_status = #{truckOrderStatus},</if>
+            <if test="truckOrderStatusInfo != null">truck_order_status_info = #{truckOrderStatusInfo},</if>
+            <if test="truckOrderRemark != null">truck_order_remark = #{truckOrderRemark},</if>
+            <if test="isDeleted != null">is_deleted = #{isDeleted},</if>
+            <if test="updateTime != null">update_time = #{updateTime},</if>
+        </trim>
+        where id = #{id}
+    </update>
+
+    <update id="updateOrderStatus">
+        update cgo_truck_order_info 
+        set truck_order_status = #{status}, 
+            truck_order_status_info = #{statusInfo},
+            update_time = now()
+        where truck_order_id = #{truckOrderId}
+    </update>
+
+    <update id="updateOrderRemark">
+        update cgo_truck_order_info 
+        set truck_order_remark = #{remark},
+            update_time = now()
+        where truck_order_id = #{truckOrderId}
+    </update>
+
+    <update id="deleteCgoTruckOrderInfoById" parameterType="Long">
+        update cgo_truck_order_info set is_deleted = 1 where id = #{id}
+    </update>
+
+    <update id="deleteCgoTruckOrderInfoByIds" parameterType="String">
+        update cgo_truck_order_info set is_deleted = 1 where id in
+        <foreach item="id" collection="array" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </update>
+</mapper>

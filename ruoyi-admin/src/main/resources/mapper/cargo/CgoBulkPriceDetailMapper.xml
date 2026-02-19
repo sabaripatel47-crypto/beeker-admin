@@ -1,0 +1,139 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.cargo.mapper.CgoBulkPriceDetailMapper">
+    
+    <resultMap type="CgoBulkPriceDetail" id="CgoBulkPriceDetailResult">
+        <result property="id"    column="id"    />
+        <result property="bulkOrderId"    column="bulk_order_id"    />
+        <result property="appointmentCollection"    column="appointment_collection"    />
+        <result property="appointmentDelivery"    column="appointment_delivery"    />
+        <result property="insuranceCoefficient"    column="insurance_coefficient"    />
+        <result property="insurancePrice"    column="insurance_price"    />
+        <result property="climateProtectionContributionPrice"    column="climate_protection_contribution_price"    />
+        <result property="palletExchangePrice"    column="pallet_exchange_price"    />
+        <result property="perPalletExchangePrice"    column="per_pallet_exchange_price"    />
+        <result property="adrPrice"    column="adr_price"    />
+        <result property="callBeforeDeliveryPrice"    column="call_before_delivery_price"    />
+        <result property="pickUpTodayPrice"    column="pick_up_today_price"    />
+        <result property="privateConsigneePrice"    column="private_consignee_price"    />
+        <result property="transportPrice"    column="transport_price"    />
+        <result property="totalPrice"    column="total_price"    />
+        <result property="isDeleted"    column="is_deleted"    />
+        <result property="createTime"    column="create_time"    />
+        <result property="updateTime"    column="update_time"    />
+    </resultMap>
+
+    <sql id="selectCgoBulkPriceDetailVo">
+        select id, bulk_order_id, appointment_collection, appointment_delivery, insurance_coefficient, insurance_price, climate_protection_contribution_price,
+               pallet_exchange_price, per_pallet_exchange_price, adr_price, call_before_delivery_price, 
+               pick_up_today_price, private_consignee_price, transport_price, total_price, is_deleted, create_time, update_time 
+        from cgo_bulk_price_detail
+    </sql>
+
+    <select id="selectCgoBulkPriceDetailList" parameterType="CgoBulkPriceDetail" resultMap="CgoBulkPriceDetailResult">
+        <include refid="selectCgoBulkPriceDetailVo"/>
+        <where>
+            is_deleted = 0
+            <if test="bulkOrderId != null and bulkOrderId != ''"> and bulk_order_id = #{bulkOrderId}</if>
+        </where>
+        order by create_time desc
+    </select>
+    
+    <select id="selectCgoBulkPriceDetailById" parameterType="Long" resultMap="CgoBulkPriceDetailResult">
+        <include refid="selectCgoBulkPriceDetailVo"/>
+        where id = #{id} and is_deleted = 0
+    </select>
+
+    <select id="selectCgoBulkPriceDetailByOrderId" parameterType="String" resultMap="CgoBulkPriceDetailResult">
+        <include refid="selectCgoBulkPriceDetailVo"/>
+        where bulk_order_id = #{bulkOrderId} and is_deleted = 0
+    </select>
+
+    <select id="selectCgoBulkPriceDetailByOrderIds" parameterType="java.util.List" resultMap="CgoBulkPriceDetailResult">
+        <include refid="selectCgoBulkPriceDetailVo"/>
+        where is_deleted = 0
+        <if test="list != null and list.size() > 0">
+            and bulk_order_id in
+            <foreach item="bulkOrderId" collection="list" open="(" separator="," close=")">
+                #{bulkOrderId}
+            </foreach>
+        </if>
+    </select>
+
+        
+    <insert id="insertCgoBulkPriceDetail" parameterType="CgoBulkPriceDetail" useGeneratedKeys="true" keyProperty="id">
+        insert into cgo_bulk_price_detail
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="bulkOrderId != null and bulkOrderId != ''">bulk_order_id,</if>
+            <if test="appointmentCollection != null">appointment_collection,</if>
+            <if test="appointmentDelivery != null">appointment_delivery,</if>
+            <if test="insuranceCoefficient != null">insurance_coefficient,</if>
+            <if test="insurancePrice != null">insurance_price,</if>
+            <if test="climateProtectionContributionPrice != null">climate_protection_contribution_price,</if>
+            <if test="palletExchangePrice != null">pallet_exchange_price,</if>
+            <if test="perPalletExchangePrice != null">per_pallet_exchange_price,</if>
+            <if test="adrPrice != null">adr_price,</if>
+            <if test="callBeforeDeliveryPrice != null">call_before_delivery_price,</if>
+            <if test="pickUpTodayPrice != null">pick_up_today_price,</if>
+            <if test="privateConsigneePrice != null">private_consignee_price,</if>
+            <if test="transportPrice != null">transport_price,</if>
+            <if test="totalPrice != null">total_price,</if>
+            <if test="isDeleted != null">is_deleted,</if>
+            create_time
+        </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="bulkOrderId != null and bulkOrderId != ''">#{bulkOrderId},</if>
+            <if test="appointmentCollection != null">#{appointmentCollection},</if>
+            <if test="appointmentDelivery != null">#{appointmentDelivery},</if>
+            <if test="insuranceCoefficient != null">#{insuranceCoefficient},</if>
+            <if test="insurancePrice != null">#{insurancePrice},</if>
+            <if test="climateProtectionContributionPrice != null">#{climateProtectionContributionPrice},</if>
+            <if test="palletExchangePrice != null">#{palletExchangePrice},</if>
+            <if test="perPalletExchangePrice != null">#{perPalletExchangePrice},</if>
+            <if test="adrPrice != null">#{adrPrice},</if>
+            <if test="callBeforeDeliveryPrice != null">#{callBeforeDeliveryPrice},</if>
+            <if test="pickUpTodayPrice != null">#{pickUpTodayPrice},</if>
+            <if test="privateConsigneePrice != null">#{privateConsigneePrice},</if>
+            <if test="transportPrice != null">#{transportPrice},</if>
+            <if test="totalPrice != null">#{totalPrice},</if>
+            <if test="isDeleted != null">#{isDeleted},</if>
+            now()
+        </trim>
+    </insert>
+
+    <update id="updateCgoBulkPriceDetail" parameterType="CgoBulkPriceDetail">
+        update cgo_bulk_price_detail
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="bulkOrderId != null and bulkOrderId != ''">bulk_order_id = #{bulkOrderId},</if>
+            <if test="appointmentCollection != null">appointment_collection = #{appointmentCollection},</if>
+            <if test="appointmentDelivery != null">appointment_delivery = #{appointmentDelivery},</if>
+            <if test="insuranceCoefficient != null">insurance_coefficient = #{insuranceCoefficient},</if>
+            <if test="insurancePrice != null">insurance_price = #{insurancePrice},</if>
+            <if test="climateProtectionContributionPrice != null">climate_protection_contribution_price = #{climateProtectionContributionPrice},</if>
+            <if test="palletExchangePrice != null">pallet_exchange_price = #{palletExchangePrice},</if>
+            <if test="perPalletExchangePrice != null">per_pallet_exchange_price = #{perPalletExchangePrice},</if>
+            <if test="adrPrice != null">adr_price = #{adrPrice},</if>
+            <if test="callBeforeDeliveryPrice != null">call_before_delivery_price = #{callBeforeDeliveryPrice},</if>
+            <if test="pickUpTodayPrice != null">pick_up_today_price = #{pickUpTodayPrice},</if>
+            <if test="privateConsigneePrice != null">private_consignee_price = #{privateConsigneePrice},</if>
+            <if test="transportPrice != null">transport_price = #{transportPrice},</if>
+            <if test="totalPrice != null">total_price = #{totalPrice},</if>
+            <if test="isDeleted != null">is_deleted = #{isDeleted},</if>
+            update_time = now()
+        </trim>
+        where id = #{id}
+    </update>
+
+    <delete id="deleteCgoBulkPriceDetailById" parameterType="Long">
+        update cgo_bulk_price_detail set is_deleted = 1 where id = #{id}
+    </delete>
+
+    <delete id="deleteCgoBulkPriceDetailByIds" parameterType="String">
+        update cgo_bulk_price_detail set is_deleted = 1 where id in 
+        <foreach item="id" collection="array" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </delete>
+</mapper>

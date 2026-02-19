@@ -1,0 +1,325 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.cargo.mapper.CgoBulkOrderInfoMapper">
+
+    <resultMap type="CgoBulkOrderInfo" id="CgoBulkOrderInfoResult">
+        <result property="id"    column="id"    />
+        <result property="customerId"    column="customer_id"    />
+        <result property="bulkOrderId"    column="bulk_order_id"    />
+        <result property="customerEmail"    column="customer_email"    />
+        <result property="customerName"    column="customer_name"    />
+        <result property="customerCompany"    column="customer_company"    />
+        <result property="bulkOrderStatus"    column="bulk_order_status"    />
+        <result property="bulkOrderStatusInfo"    column="bulk_order_status_info"    />
+        <result property="bulkOrderRemark"    column="bulk_order_remark"    />
+        <result property="transportType"    column="transport_type"    />
+        <result property="isPickUpToday"    column="is_pick_up_today"    />
+        <result property="isAppointmentCollection"    column="is_appointment_collection"    />
+        <result property="isPrivateConsignee"    column="is_private_consignee"    />
+        <result property="isAppointmentDelivery"    column="is_appointment_delivery"    />
+        <result property="isCallBeforeDelivery"    column="is_call_before_delivery"    />
+        <result property="isIssuePermission"    column="is_issue_permission"    />
+        <result property="isInsurance"    column="is_insurance"    />
+        <result property="insuranceValue"    column="insurance_value"    />
+        <result property="isClimateProtectionContribution"    column="is_climate_protection_contribution"    />
+        <result property="isAdr"    column="is_adr"    />
+        <result property="isPalletExchange"    column="is_pallet_exchange"    />
+        <result property="palletExchangeCount"    column="pallet_exchange_count"    />
+        <result property="baseExtraPrice"    column="base_extra_price"    />
+        <result property="lowestPriceThreshold"    column="lowest_price_threshold"    />
+        <result property="premiumExtraPrice"    column="premium_extra_price"    />
+        <result property="extraPricePerKm"    column="extra_price_per_km"    />
+        <result property="pricePerKm"    column="price_per_km"    />
+        <result property="priceBase"    column="price_base"    />
+        <result property="baseMileage"    column="base_mileage"    />
+        <result property="googleDistance"    column="google_distance"    />
+        <result property="totalLoadingMeter"    column="total_loading_meter"    />
+        <result property="totalCargoWeight"    column="total_cargo_weight"    />
+        <result property="customerLevel"    column="customer_level"    />
+        <result property="levelCoefficient"    column="level_coefficient"    />
+        <result property="loadingMeterExtraPriceRatio"    column="loading_meter_extra_price_ratio"    />
+        <result property="weightExtraPriceRatio"    column="weight_extra_price_ratio"    />
+        <result property="creator"    column="creator"    />
+        <result property="bulkOrderRemark"    column="bulk_order_remark"    />
+        <result property="isDeleted"    column="is_deleted"    />
+        <result property="createTime"    column="create_time"    />
+        <result property="updateTime"    column="update_time"    />
+    </resultMap>
+
+    <resultMap type="CgoBulkOrderInfo" id="CgoBulkOrderInfoWithExtraFeesResult" extends="CgoBulkOrderInfoResult">
+        <collection property="extraFees" ofType="CgoBulkExtraPrice">
+            <result property="id" column="extra_fee_id"/>
+            <result property="bulkOrderId" column="extra_fee_bulk_order_id"/>
+            <result property="extraFeeName" column="extra_fee_name"/>
+            <result property="extraFee" column="extra_fee"/>
+            <result property="createTime" column="extra_fee_create_time"/>
+            <result property="updateTime" column="extra_fee_update_time"/>
+            <result property="isDeleted" column="extra_fee_is_deleted"/>
+        </collection>
+    </resultMap>
+
+    <sql id="selectCgoBulkOrderInfoVo">
+        select id, customer_id, bulk_order_id, customer_email, customer_name, customer_company, bulk_order_status, bulk_order_status_info, bulk_order_remark, transport_type,
+               is_pick_up_today, is_appointment_collection, is_private_consignee, is_appointment_delivery, is_call_before_delivery,
+               is_issue_permission, is_insurance, insurance_value, is_climate_protection_contribution,
+               is_adr, is_pallet_exchange, pallet_exchange_count, is_neutral_shipping,base_extra_price, lowest_price_threshold, premium_extra_price,
+               extra_price_per_km, price_per_km, price_base, base_mileage, google_distance, total_loading_meter, total_cargo_weight, customer_level,level_coefficient, loading_meter_extra_price_ratio, weight_extra_price_ratio,bulk_order_remark, creator, is_deleted, create_time, update_time
+        from cgo_bulk_order_info
+    </sql>
+
+    <select id="selectCgoBulkOrderInfoList" parameterType="CgoBulkOrderInfo" resultMap="CgoBulkOrderInfoResult">
+        <include refid="selectCgoBulkOrderInfoVo"/>
+        <where>
+            is_deleted = 0
+            <if test="customerId != null"> and customer_id = #{customerId}</if>
+            <if test="bulkOrderId != null and bulkOrderId != ''"> and bulk_order_id = #{bulkOrderId}</if>
+            <if test="bulkOrderStatus != null and bulkOrderStatus != ''"> and bulk_order_status = #{bulkOrderStatus}</if>
+            <if test="transportType != null"> and transport_type = #{transportType}</if>
+        </where>
+        order by create_time desc
+    </select>
+
+    <select id="selectCgoBulkOrderInfoListWithExtraFees" parameterType="CgoBulkOrderInfo" resultMap="CgoBulkOrderInfoResult">
+        <include refid="selectCgoBulkOrderInfoVo"/>
+        <where>
+            is_deleted = 0
+            <if test="customerCompany != null"> and customer_company like concat('%', #{customerCompany}, '%')</if>
+            <if test="customerEmail != null  and customerEmail != ''"> and customer_email = #{customerEmail}</if>
+            <if test="customerName != null  and customerName != ''"> and customer_name like concat('%', #{customerName}, '%')</if>
+            <if test="bulkOrderId != null and bulkOrderId != ''"> and bulk_order_id like concat('%', #{bulkOrderId}, '%')</if>
+            <if test="bulkOrderStatus != null and bulkOrderStatus != ''"> and bulk_order_status = #{bulkOrderStatus}</if>
+            <if test="transportType != null"> and transport_type = #{transportType}</if>
+            <if test="params.beginTime != null and params.beginTime != ''"> and DATE_FORMAT(create_time,'%Y-%m-%d') &gt;= DATE_FORMAT(#{params.beginTime},'%Y-%m-%d')</if>
+            <if test="params.endTime != null and params.endTime != ''"> and DATE_FORMAT(create_time,'%Y-%m-%d') &lt;= DATE_FORMAT(#{params.endTime},'%Y-%m-%d')</if>
+        </where>
+        order by create_time desc
+    </select>
+
+    <select id="selectCgoBulkOrderInfoById" parameterType="Long" resultMap="CgoBulkOrderInfoWithExtraFeesResult">
+        select
+            boi.id, boi.customer_id, boi.bulk_order_id, boi.customer_email, boi.customer_name, boi.customer_company,
+            boi.bulk_order_status, boi.bulk_order_status_info, boi.bulk_order_remark, boi.transport_type, boi.is_pick_up_today,
+            boi.is_appointment_collection, boi.is_private_consignee, boi.is_appointment_delivery,
+            boi.is_call_before_delivery, boi.is_issue_permission, boi.is_insurance, boi.insurance_value,
+            boi.is_climate_protection_contribution, boi.is_adr, boi.is_pallet_exchange, boi.pallet_exchange_count,
+            boi.base_extra_price, boi.lowest_price_threshold, boi.premium_extra_price, boi.extra_price_per_km,
+            boi.price_per_km, boi.price_base, boi.base_mileage, boi.google_distance, boi.total_loading_meter,
+            boi.total_cargo_weight, boi.customer_level, boi.level_coefficient,
+            boi.loading_meter_extra_price_ratio, boi.weight_extra_price_ratio,boi.bulk_order_remark, boi.creator, boi.is_deleted,
+            boi.create_time, boi.update_time,
+            bep.id as extra_fee_id, bep.bulk_order_id as extra_fee_bulk_order_id,
+            bep.extra_fee_name, bep.extra_fee, bep.create_time as extra_fee_create_time,
+            bep.update_time as extra_fee_update_time, bep.is_deleted as extra_fee_is_deleted
+        from cgo_bulk_order_info boi
+        left join cgo_bulk_extra_price bep on boi.bulk_order_id = bep.bulk_order_id and bep.is_deleted = 0
+        where boi.id = #{id} and boi.is_deleted = 0
+    </select>
+
+    <select id="selectCgoBulkOrderInfoByOrderId" parameterType="String" resultMap="CgoBulkOrderInfoWithExtraFeesResult">
+        select
+            boi.id, boi.customer_id, boi.bulk_order_id, boi.customer_email, boi.customer_name, boi.customer_company,
+            boi.bulk_order_status, boi.bulk_order_status_info, boi.bulk_order_remark, boi.transport_type, boi.is_pick_up_today,
+            boi.is_appointment_collection, boi.is_private_consignee, boi.is_appointment_delivery,
+            boi.is_call_before_delivery, boi.is_issue_permission, boi.is_insurance, boi.insurance_value,
+            boi.is_climate_protection_contribution, boi.is_adr, boi.is_pallet_exchange, boi.pallet_exchange_count,
+            boi.base_extra_price, boi.lowest_price_threshold, boi.premium_extra_price, boi.extra_price_per_km,
+            boi.price_per_km, boi.price_base, boi.base_mileage, boi.google_distance, boi.total_loading_meter,
+            boi.total_cargo_weight, boi.customer_level, boi.level_coefficient,
+            boi.loading_meter_extra_price_ratio, boi.weight_extra_price_ratio,boi.bulk_order_remark, boi.creator, boi.is_deleted,
+            boi.create_time, boi.update_time,
+            bep.id as extra_fee_id, bep.bulk_order_id as extra_fee_bulk_order_id,
+            bep.extra_fee_name, bep.extra_fee, bep.create_time as extra_fee_create_time,
+            bep.update_time as extra_fee_update_time, bep.is_deleted as extra_fee_is_deleted
+        from cgo_bulk_order_info boi
+        left join cgo_bulk_extra_price bep on boi.bulk_order_id = bep.bulk_order_id and bep.is_deleted = 0
+        where boi.bulk_order_id = #{bulkOrderId} and boi.is_deleted = 0
+    </select>
+
+    <select id="selectCgoBulkOrderInfoByCustomerId" parameterType="Long" resultMap="CgoBulkOrderInfoResult">
+        <include refid="selectCgoBulkOrderInfoVo"/>
+        where customer_id = #{customerId} and is_deleted = 0
+        order by create_time desc
+    </select>
+
+    <select id="selectCgoBulkOrderInfoByCustomerIdAndStatus" resultMap="CgoBulkOrderInfoResult">
+        <include refid="selectCgoBulkOrderInfoVo"/>
+        where customer_id = #{customerId} and is_deleted = 0
+        <if test="orderStatus != null and orderStatus != ''"> and bulk_order_status = #{orderStatus}</if>
+        order by create_time desc
+    </select>
+
+    <select id="selectCgoBulkOrderInfoByOrderIdLike" resultMap="CgoBulkOrderInfoResult">
+        <include refid="selectCgoBulkOrderInfoVo"/>
+        where is_deleted = 0
+        <if test="orderIdKeyword != null and orderIdKeyword != ''">
+            and bulk_order_id like concat('%', #{orderIdKeyword}, '%')
+        </if>
+        <if test="companyName != null and companyName != ''">
+            and customer_company like concat('%', #{companyName}, '%')
+        </if>
+        order by create_time desc
+    </select>
+
+    <insert id="insertCgoBulkOrderInfo" parameterType="CgoBulkOrderInfo" useGeneratedKeys="true" keyProperty="id">
+        insert into cgo_bulk_order_info
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="customerId != null">customer_id,</if>
+            <if test="bulkOrderId != null and bulkOrderId != ''">bulk_order_id,</if>
+            <if test="customerEmail != null and customerEmail != ''">customer_email,</if>
+            <if test="customerName != null and customerName != ''">customer_name,</if>
+            <if test="customerCompany != null and customerCompany != ''">customer_company,</if>
+            <if test="bulkOrderStatus != null and bulkOrderStatus != ''">bulk_order_status,</if>
+            <if test="bulkOrderStatusInfo != null and bulkOrderStatusInfo != ''">bulk_order_status_info,</if>
+            <if test="bulkOrderRemark != null and bulkOrderRemark != ''">bulk_order_remark,</if>
+            <if test="transportType != null">transport_type,</if>
+            <if test="isPickUpToday != null">is_pick_up_today,</if>
+            <if test="isAppointmentCollection != null">is_appointment_collection,</if>
+            <if test="isPrivateConsignee != null">is_private_consignee,</if>
+            <if test="isAppointmentDelivery != null">is_appointment_delivery,</if>
+            <if test="isCallBeforeDelivery != null">is_call_before_delivery,</if>
+            <if test="isIssuePermission != null">is_issue_permission,</if>
+            <if test="isInsurance != null">is_insurance,</if>
+            <if test="insuranceValue != null">insurance_value,</if>
+            <if test="isClimateProtectionContribution != null">is_climate_protection_contribution,</if>
+            <if test="isAdr != null">is_adr,</if>
+            <if test="isPalletExchange != null">is_pallet_exchange,</if>
+            <if test="palletExchangeCount != null">pallet_exchange_count,</if>
+            <if test="isNeutralShipping != null">is_neutral_shipping,</if>
+            <if test="baseExtraPrice != null">base_extra_price,</if>
+            <if test="lowestPriceThreshold != null">lowest_price_threshold,</if>
+            <if test="premiumExtraPrice != null">premium_extra_price,</if>
+            <if test="extraPricePerKm != null">extra_price_per_km,</if>
+            <if test="pricePerKm != null">price_per_km,</if>
+            <if test="priceBase != null">price_base,</if>
+            <if test="baseMileage != null">base_mileage,</if>
+            <if test="googleDistance != null">google_distance,</if>
+            <if test="totalLoadingMeter != null">total_loading_meter,</if>
+            <if test="totalCargoWeight != null">total_cargo_weight,</if>
+            <if test="customerLevel != null and customerLevel != ''">customer_level,</if>
+            <if test="levelCoefficient != null">level_coefficient,</if>
+            <if test="loadingMeterExtraPriceRatio != null">loading_meter_extra_price_ratio,</if>
+            <if test="weightExtraPriceRatio != null">weight_extra_price_ratio,</if>
+            <if test="bulkOrderRemark != null">bulk_order_remark,</if>
+            <if test="creator != null and creator != ''">creator,</if>
+            <if test="isDeleted != null">is_deleted,</if>
+            create_time
+        </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="customerId != null">#{customerId},</if>
+            <if test="bulkOrderId != null and bulkOrderId != ''">#{bulkOrderId},</if>
+            <if test="customerEmail != null and customerEmail != ''">#{customerEmail},</if>
+            <if test="customerName != null and customerName != ''">#{customerName},</if>
+            <if test="customerCompany != null and customerCompany != ''">#{customerCompany},</if>
+            <if test="bulkOrderStatus != null and bulkOrderStatus != ''">#{bulkOrderStatus},</if>
+            <if test="bulkOrderStatusInfo != null and bulkOrderStatusInfo != ''">#{bulkOrderStatusInfo},</if>
+            <if test="bulkOrderRemark != null and bulkOrderRemark != ''">#{bulkOrderRemark},</if>
+            <if test="transportType != null">#{transportType},</if>
+            <if test="isPickUpToday != null">#{isPickUpToday},</if>
+            <if test="isAppointmentCollection != null">#{isAppointmentCollection},</if>
+            <if test="isPrivateConsignee != null">#{isPrivateConsignee},</if>
+            <if test="isAppointmentDelivery != null">#{isAppointmentDelivery},</if>
+            <if test="isCallBeforeDelivery != null">#{isCallBeforeDelivery},</if>
+            <if test="isIssuePermission != null">#{isIssuePermission},</if>
+            <if test="isInsurance != null">#{isInsurance},</if>
+            <if test="insuranceValue != null">#{insuranceValue},</if>
+            <if test="isClimateProtectionContribution != null">#{isClimateProtectionContribution},</if>
+            <if test="isAdr != null">#{isAdr},</if>
+            <if test="isPalletExchange != null">#{isPalletExchange},</if>
+            <if test="palletExchangeCount != null">#{palletExchangeCount},</if>
+            <if test="isNeutralShipping != null">#{isNeutralShipping},</if>
+            <if test="baseExtraPrice != null">#{baseExtraPrice},</if>
+            <if test="lowestPriceThreshold != null">#{lowestPriceThreshold},</if>
+            <if test="premiumExtraPrice != null">#{premiumExtraPrice},</if>
+            <if test="extraPricePerKm != null">#{extraPricePerKm},</if>
+            <if test="pricePerKm != null">#{pricePerKm},</if>
+            <if test="priceBase != null">#{priceBase},</if>
+            <if test="baseMileage != null">#{baseMileage},</if>
+            <if test="googleDistance != null">#{googleDistance},</if>
+            <if test="totalLoadingMeter != null">#{totalLoadingMeter},</if>
+            <if test="totalCargoWeight != null">#{totalCargoWeight},</if>
+            <if test="customerLevel != null and customerLevel != ''">#{customerLevel},</if>
+            <if test="levelCoefficient != null">#{levelCoefficient},</if>
+            <if test="loadingMeterExtraPriceRatio != null">#{loadingMeterExtraPriceRatio},</if>
+            <if test="weightExtraPriceRatio != null">#{weightExtraPriceRatio},</if>
+            <if test="bulkOrderRemark != null and bulkOrderRemark != ''">#{bulkOrderRemark},</if>
+            <if test="creator != null and creator != ''">#{creator},</if>
+            <if test="isDeleted != null">#{isDeleted},</if>
+            now()
+        </trim>
+    </insert>
+
+    <update id="updateCgoBulkOrderInfo" parameterType="CgoBulkOrderInfo">
+        update cgo_bulk_order_info
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="customerId != null">customer_id = #{customerId},</if>
+            <if test="bulkOrderId != null and bulkOrderId != ''">bulk_order_id = #{bulkOrderId},</if>
+            <if test="customerEmail != null and customerEmail != ''">customer_email = #{customerEmail},</if>
+            <if test="customerName != null and customerName != ''">customer_name = #{customerName},</if>
+            <if test="customerCompany != null and customerCompany != ''">customer_company = #{customerCompany},</if>
+            <if test="bulkOrderStatus != null and bulkOrderStatus != ''">bulk_order_status = #{bulkOrderStatus},</if>
+            <if test="bulkOrderStatusInfo != null and bulkOrderStatusInfo != ''">bulk_order_status_info = #{bulkOrderStatusInfo},</if>
+            <if test="bulkOrderRemark != null and bulkOrderRemark != ''">bulk_order_remark = #{bulkOrderRemark},</if>
+            <if test="transportType != null">transport_type = #{transportType},</if>
+            <if test="isPickUpToday != null">is_pick_up_today = #{isPickUpToday},</if>
+            <if test="isAppointmentCollection != null">is_appointment_collection = #{isAppointmentCollection},</if>
+            <if test="isPrivateConsignee != null">is_private_consignee = #{isPrivateConsignee},</if>
+            <if test="isAppointmentDelivery != null">is_appointment_delivery = #{isAppointmentDelivery},</if>
+            <if test="isCallBeforeDelivery != null">is_call_before_delivery = #{isCallBeforeDelivery},</if>
+            <if test="isIssuePermission != null">is_issue_permission = #{isIssuePermission},</if>
+            <if test="isInsurance != null">is_insurance = #{isInsurance},</if>
+            <if test="insuranceValue != null">insurance_value = #{insuranceValue},</if>
+            <if test="isClimateProtectionContribution != null">is_climate_protection_contribution = #{isClimateProtectionContribution},</if>
+            <if test="isAdr != null">is_adr = #{isAdr},</if>
+            <if test="isPalletExchange != null">is_pallet_exchange = #{isPalletExchange},</if>
+            <if test="palletExchangeCount != null">pallet_exchange_count = #{palletExchangeCount},</if>
+            <if test="isNeutralShipping != null">is_neutral_shipping = #{isNeutralShipping},</if>
+            <if test="baseExtraPrice != null">base_extra_price = #{baseExtraPrice},</if>
+            <if test="lowestPriceThreshold != null">lowest_price_threshold = #{lowestPriceThreshold},</if>
+            <if test="premiumExtraPrice != null">premium_extra_price = #{premiumExtraPrice},</if>
+            <if test="extraPricePerKm != null">extra_price_per_km = #{extraPricePerKm},</if>
+            <if test="pricePerKm != null">price_per_km = #{pricePerKm},</if>
+            <if test="priceBase != null">price_base = #{priceBase},</if>
+            <if test="baseMileage != null">base_mileage = #{baseMileage},</if>
+            <if test="googleDistance != null">google_distance = #{googleDistance},</if>
+            <if test="totalLoadingMeter != null">total_loading_meter = #{totalLoadingMeter},</if>
+            <if test="totalCargoWeight != null">total_cargo_weight = #{totalCargoWeight},</if>
+            <if test="customerLevel != null and customerLevel != ''">customer_level = #{customerLevel},</if>
+            <if test="levelCoefficient != null">level_coefficient = #{levelCoefficient},</if>
+            <if test="loadingMeterExtraPriceRatio != null">loading_meter_extra_price_ratio = #{loadingMeterExtraPriceRatio},</if>
+            <if test="weightExtraPriceRatio != null">weight_extra_price_ratio = #{weightExtraPriceRatio},</if>
+            <if test="bulkOrderRemark != null and bulkOrderRemark != ''">bulk_order_remark = #{bulkOrderRemark},</if>
+            <if test="creator != null and creator != ''">creator = #{creator},</if>
+            <if test="isDeleted != null">is_deleted = #{isDeleted},</if>
+            update_time = now()
+        </trim>
+        where id = #{id}
+    </update>
+
+    <update id="updateOrderStatus">
+        update cgo_bulk_order_info
+        set bulk_order_status = #{status},
+            bulk_order_status_info = #{statusInfo},
+            update_time = now()
+        where bulk_order_id = #{bulkOrderId} and is_deleted = 0
+    </update>
+
+    <update id="updateOrderRemark">
+        update cgo_bulk_order_info
+        set bulk_order_remark = #{remark},
+            update_time = now()
+        where bulk_order_id = #{bulkOrderId} and is_deleted = 0
+    </update>
+
+    <delete id="deleteCgoBulkOrderInfoById" parameterType="Long">
+        update cgo_bulk_order_info set is_deleted = 1 where id = #{id}
+    </delete>
+
+    <delete id="deleteCgoBulkOrderInfoByIds" parameterType="String">
+        update cgo_bulk_order_info set is_deleted = 1 where id in
+        <foreach item="id" collection="array" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </delete>
+</mapper>

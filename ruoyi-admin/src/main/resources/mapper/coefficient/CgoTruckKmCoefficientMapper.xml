@@ -1,0 +1,74 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.cargo.mapper.CgoTruckKmCoefficientMapper">
+    
+    <resultMap type="CgoTruckKmCoefficient" id="CgoTruckKmCoefficientResult">
+        <result property="id"    column="id"    />
+        <result property="coefficientRangeStart"    column="coefficient_range_start"    />
+        <result property="coefficientRangeEnd"    column="coefficient_range_end"    />
+        <result property="createTime"    column="create_time"    />
+        <result property="updateTime"    column="update_time"    />
+        <result property="isDeleted"    column="is_deleted"    />
+    </resultMap>
+
+    <sql id="selectCgoTruckKmCoefficientVo">
+        select id, coefficient_range_start, coefficient_range_end, create_time, update_time, is_deleted from cgo_truck_km_coefficient
+    </sql>
+
+    <select id="selectCgoTruckKmCoefficientList" parameterType="CgoTruckKmCoefficient" resultMap="CgoTruckKmCoefficientResult">
+        <include refid="selectCgoTruckKmCoefficientVo"/>
+        <where>
+            is_deleted = 0
+            <if test="coefficientRangeStart != null "> and coefficient_range_start = #{coefficientRangeStart}</if>
+            <if test="coefficientRangeEnd != null "> and coefficient_range_end = #{coefficientRangeEnd}</if>
+        </where>
+    </select>
+    
+    <select id="selectCgoTruckKmCoefficientById" parameterType="Long" resultMap="CgoTruckKmCoefficientResult">
+        <include refid="selectCgoTruckKmCoefficientVo"/>
+        where id = #{id} and is_deleted = 0
+    </select>
+
+    <insert id="insertCgoTruckKmCoefficient" parameterType="CgoTruckKmCoefficient" useGeneratedKeys="true" keyProperty="id">
+        insert into cgo_truck_km_coefficient
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="coefficientRangeStart != null">coefficient_range_start,</if>
+            <if test="coefficientRangeEnd != null">coefficient_range_end,</if>
+            <if test="createTime != null">create_time,</if>
+            <if test="updateTime != null">update_time,</if>
+            <if test="isDeleted != null">is_deleted,</if>
+         </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="coefficientRangeStart != null">#{coefficientRangeStart},</if>
+            <if test="coefficientRangeEnd != null">#{coefficientRangeEnd},</if>
+            <if test="createTime != null">#{createTime},</if>
+            <if test="updateTime != null">#{updateTime},</if>
+            <if test="isDeleted != null">#{isDeleted},</if>
+         </trim>
+    </insert>
+
+    <update id="updateCgoTruckKmCoefficient" parameterType="CgoTruckKmCoefficient">
+        update cgo_truck_km_coefficient
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="coefficientRangeStart != null">coefficient_range_start = #{coefficientRangeStart},</if>
+            <if test="coefficientRangeEnd != null">coefficient_range_end = #{coefficientRangeEnd},</if>
+            <if test="createTime != null">create_time = #{createTime},</if>
+            <if test="updateTime != null">update_time = #{updateTime},</if>
+            <if test="isDeleted != null">is_deleted = #{isDeleted},</if>
+        </trim>
+        where id = #{id}
+    </update>
+
+    <update id="deleteCgoTruckKmCoefficientById" parameterType="Long">
+        update cgo_truck_km_coefficient set is_deleted = 1 where id = #{id}
+    </update>
+
+    <update id="deleteCgoTruckKmCoefficientByIds" parameterType="String">
+        update cgo_truck_km_coefficient set is_deleted = 1 where id in
+        <foreach item="id" collection="array" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </update>
+</mapper>

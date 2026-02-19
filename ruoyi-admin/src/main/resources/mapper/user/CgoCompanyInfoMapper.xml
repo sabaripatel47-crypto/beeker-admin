@@ -1,0 +1,177 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.user.mapper.CgoCompanyInfoMapper">
+    
+    <resultMap type="CgoCompanyInfo" id="CgoCompanyInfoResult">
+        <result property="id"    column="id"    />
+        <result property="header"    column="header"    />
+        <result property="companyName"    column="company_name"    />
+        <result property="contactEmail"    column="contact_email"    />
+        <result property="companyPhoneNumber"    column="company_phone_number"    />
+        <result property="financeEmail"    column="finance_email"    />
+        <result property="companyLocation"    column="company_location"    />
+        <result property="locationDetail"    column="location_detail"    />
+        <result property="industryType"    column="industry_type"    />
+        <result property="industryTypeInfo"    column="industry_type_info"    />
+        <result property="paymentDays"    column="payment_days"    />
+        <result property="creditLine"    column="credit_line"    />
+        <result property="utilizedCreditLine"    column="utilized_credit_line"    />
+        <result property="remainingCreditLine"    column="remaining_credit_line"    />
+        <result property="fixedPrice"    column="fixed_price"    />
+        <result property="clientRating"    column="client_rating"    />
+        <result property="isApi"    column="is_api"    />
+        <result property="isDeleted"    column="is_deleted"    />
+        <result property="createTime"    column="create_time"    />
+        <result property="updateTime"    column="update_time"    />
+    </resultMap>
+
+    <sql id="selectCgoCompanyInfoVo">
+        select id, header, company_name, contact_email, company_phone_number, finance_email, company_location, location_detail, industry_type, industry_type_info, payment_days, credit_line, utilized_credit_line, remaining_credit_line, fixed_price, client_rating, is_api, is_deleted, create_time, update_time from cgo_company_info
+    </sql>
+
+    <select id="selectCgoCompanyInfoList" parameterType="CgoCompanyInfo" resultMap="CgoCompanyInfoResult">
+        <include refid="selectCgoCompanyInfoVo"/>
+        <where>
+            <if test="header != null  and header != ''"> and header = #{header}</if>
+            <if test="companyName != null  and companyName != ''"> and company_name like concat('%', #{companyName}, '%')</if>
+            <if test="contactEmail != null  and contactEmail != ''"> and contact_email = #{contactEmail}</if>
+            <if test="companyPhoneNumber != null  and companyPhoneNumber != ''"> and company_phone_number = #{companyPhoneNumber}</if>
+            <if test="financeEmail != null  and financeEmail != ''"> and finance_email = #{financeEmail}</if>
+            <if test="companyLocation != null  and companyLocation != ''"> and company_location = #{companyLocation}</if>
+            <if test="locationDetail != null  and locationDetail != ''"> and location_detail = #{locationDetail}</if>
+            <if test="industryType != null "> and industry_type = #{industryType}</if>
+            <if test="industryTypeInfo != null  and industryTypeInfo != ''"> and industry_type_info = #{industryTypeInfo}</if>
+            <if test="paymentDays != null  and paymentDays != ''"> and payment_days = #{paymentDays}</if>
+            <if test="creditLine != null "> and credit_line = #{creditLine}</if>
+            <if test="utilizedCreditLine != null "> and utilized_credit_line = #{utilizedCreditLine}</if>
+            <if test="remainingCreditLine != null "> and remaining_credit_line = #{remainingCreditLine}</if>
+            <if test="fixedPrice != null "> and fixed_price = #{fixedPrice}</if>
+            <if test="clientRating != null  and clientRating != ''"> and client_rating = #{clientRating}</if>
+            <if test="isApi != null "> and is_api = #{isApi}</if>
+            <if test="isDeleted != null "> and is_deleted = #{isDeleted}</if>
+        </where>
+    </select>
+    
+    <select id="selectCgoCompanyInfoById" parameterType="Long" resultMap="CgoCompanyInfoResult">
+        <include refid="selectCgoCompanyInfoVo"/>
+        where id = #{id}
+    </select>
+
+    <select id="selectCgoCompanyInfoByCompanyId" parameterType="String" resultMap="CgoCompanyInfoResult">
+        <include refid="selectCgoCompanyInfoVo"/>
+        where company_id = #{companyId} and is_deleted = 0
+    </select>
+
+    <select id="selectCgoCompanyInfoByCompanyName" resultMap="CgoCompanyInfoResult">
+        <include refid="selectCgoCompanyInfoVo"/>
+        where company_name = #{companyName} and is_deleted = 0
+    </select>
+
+    <!-- 模糊搜索企业 -->
+    <select id="searchCompaniesByKeyword" parameterType="String" resultMap="CgoCompanyInfoResult">
+        <include refid="selectCgoCompanyInfoVo"/>
+        where is_deleted = 0
+        <if test="keyword != null and keyword != ''">
+            and (
+                company_name like concat('%', #{keyword}, '%')
+                or contact_email like concat('%', #{keyword}, '%')
+                or company_phone_number like concat('%', #{keyword}, '%')
+            )
+        </if>
+        order by create_time desc
+    </select>
+
+    <!-- 批量查询企业信息 -->
+    <select id="selectCgoCompanyInfoByCompanyIds" resultMap="CgoCompanyInfoResult">
+        <include refid="selectCgoCompanyInfoVo"/>
+        where id in
+        <foreach collection="companyIds" item="companyId" open="(" separator="," close=")">
+            #{companyId}
+        </foreach>
+        and is_deleted = 0
+    </select>
+        
+    <insert id="insertCgoCompanyInfo" parameterType="CgoCompanyInfo" useGeneratedKeys="true" keyProperty="id">
+        insert into cgo_company_info
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="header != null and header != ''">header,</if>
+            <if test="companyName != null and companyName != ''">company_name,</if>
+            <if test="contactEmail != null and contactEmail != ''">contact_email,</if>
+            <if test="companyPhoneNumber != null and companyPhoneNumber != ''">company_phone_number,</if>
+            <if test="financeEmail != null and financeEmail != ''">finance_email,</if>
+            <if test="companyLocation != null and companyLocation != ''">company_location,</if>
+            <if test="locationDetail != null and locationDetail != ''">location_detail,</if>
+            <if test="industryType != null">industry_type,</if>
+            <if test="industryTypeInfo != null and industryTypeInfo != ''">industry_type_info,</if>
+            <if test="paymentDays != null and paymentDays != ''">payment_days,</if>
+            <if test="creditLine != null">credit_line,</if>
+            <if test="utilizedCreditLine != null">utilized_credit_line,</if>
+            <if test="remainingCreditLine != null">remaining_credit_line,</if>
+            <if test="fixedPrice != null">fixed_price,</if>
+            <if test="clientRating != null and clientRating != ''">client_rating,</if>
+            <if test="isApi != null">is_api,</if>
+            <if test="isDeleted != null">is_deleted,</if>
+            <if test="createTime != null">create_time,</if>
+            <if test="updateTime != null">update_time,</if>
+         </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="header != null and header != ''">#{header},</if>
+            <if test="companyName != null and companyName != ''">#{companyName},</if>
+            <if test="contactEmail != null and contactEmail != ''">#{contactEmail},</if>
+            <if test="companyPhoneNumber != null and companyPhoneNumber != ''">#{companyPhoneNumber},</if>
+            <if test="financeEmail != null and financeEmail != ''">#{financeEmail},</if>
+            <if test="companyLocation != null and companyLocation != ''">#{companyLocation},</if>
+            <if test="locationDetail != null and locationDetail != ''">#{locationDetail},</if>
+            <if test="industryType != null">#{industryType},</if>
+            <if test="industryTypeInfo != null and industryTypeInfo != ''">#{industryTypeInfo},</if>
+            <if test="paymentDays != null and paymentDays != ''">#{paymentDays},</if>
+            <if test="creditLine != null">#{creditLine},</if>
+            <if test="utilizedCreditLine != null">#{utilizedCreditLine},</if>
+            <if test="remainingCreditLine != null">#{remainingCreditLine},</if>
+            <if test="fixedPrice != null">#{fixedPrice},</if>
+            <if test="clientRating != null and clientRating != ''">#{clientRating},</if>
+            <if test="isApi != null">#{isApi},</if>
+            <if test="isDeleted != null">#{isDeleted},</if>
+            <if test="createTime != null">#{createTime},</if>
+            <if test="updateTime != null">#{updateTime},</if>
+         </trim>
+    </insert>
+
+    <update id="updateCgoCompanyInfo" parameterType="CgoCompanyInfo">
+        update cgo_company_info
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="header != null and header != ''">header = #{header},</if>
+            <if test="companyName != null and companyName != ''">company_name = #{companyName},</if>
+            <if test="contactEmail != null and contactEmail != ''">contact_email = #{contactEmail},</if>
+            <if test="companyPhoneNumber != null and companyPhoneNumber != ''">company_phone_number = #{companyPhoneNumber},</if>
+            <if test="financeEmail != null and financeEmail != ''">finance_email = #{financeEmail},</if>
+            <if test="companyLocation != null and companyLocation != ''">company_location = #{companyLocation},</if>
+            <if test="locationDetail != null and locationDetail != ''">location_detail = #{locationDetail},</if>
+            <if test="industryType != null">industry_type = #{industryType},</if>
+            <if test="industryTypeInfo != null and industryTypeInfo != ''">industry_type_info = #{industryTypeInfo},</if>
+            <if test="paymentDays != null and paymentDays != ''">payment_days = #{paymentDays},</if>
+            <if test="creditLine != null">credit_line = #{creditLine},</if>
+            <if test="utilizedCreditLine != null">utilized_credit_line = #{utilizedCreditLine},</if>
+            <if test="remainingCreditLine != null">remaining_credit_line = #{remainingCreditLine},</if>
+            <if test="fixedPrice != null">fixed_price = #{fixedPrice},</if>
+            <if test="clientRating != null and clientRating != ''">client_rating = #{clientRating},</if>
+            <if test="isApi != null">is_api = #{isApi},</if>
+            <if test="isDeleted != null">is_deleted = #{isDeleted},</if>
+            <if test="updateTime != null">update_time = #{updateTime},</if>
+        </trim>
+        where id = #{id}
+    </update>
+
+    <delete id="deleteCgoCompanyInfoById" parameterType="Long">
+        delete from cgo_company_info where id = #{id}
+    </delete>
+
+    <delete id="deleteCgoCompanyInfoByIds" parameterType="String">
+        delete from cgo_company_info where id in 
+        <foreach item="id" collection="array" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </delete>
+</mapper>

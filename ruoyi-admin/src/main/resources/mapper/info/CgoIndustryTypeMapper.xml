@@ -1,0 +1,75 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.cargo.mapper.CgoIndustryTypeMapper">
+    
+    <resultMap type="CgoIndustryType" id="CgoIndustryTypeResult">
+        <result property="id"    column="id"    />
+        <result property="industryType"    column="industry_type"    />
+        <result property="createTime"    column="create_time"    />
+        <result property="updateTime"    column="update_time"    />
+        <result property="isDeleted"    column="is_deleted"    />
+    </resultMap>
+
+    <sql id="selectCgoIndustryTypeVo">
+        select id, industry_type, create_time, update_time, is_deleted from cgo_industry_type
+    </sql>
+
+    <select id="selectCgoIndustryTypeList" parameterType="CgoIndustryType" resultMap="CgoIndustryTypeResult">
+        <include refid="selectCgoIndustryTypeVo"/>
+        <where>  
+            <if test="industryType != null  and industryType != ''"> and industry_type like concat('%', #{industryType}, '%')</if>
+            <if test="isDeleted != null "> and is_deleted = #{isDeleted}</if>
+        </where>
+    </select>
+    
+    <select id="selectCgoIndustryTypeById" parameterType="Long" resultMap="CgoIndustryTypeResult">
+        <include refid="selectCgoIndustryTypeVo"/>
+        where id = #{id}
+    </select>
+
+    <select id="selectAllValidIndustryTypes" resultMap="CgoIndustryTypeResult">
+        <include refid="selectCgoIndustryTypeVo"/>
+        where is_deleted = 0
+        order by id asc
+    </select>
+        
+    <insert id="insertCgoIndustryType" parameterType="CgoIndustryType" useGeneratedKeys="true" keyProperty="id">
+        insert into cgo_industry_type
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="industryType != null and industryType != ''">industry_type,</if>
+            <if test="createTime != null">create_time,</if>
+            <if test="updateTime != null">update_time,</if>
+            <if test="isDeleted != null">is_deleted,</if>
+         </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="industryType != null and industryType != ''">#{industryType},</if>
+            <if test="createTime != null">#{createTime},</if>
+            <if test="updateTime != null">#{updateTime},</if>
+            <if test="isDeleted != null">#{isDeleted},</if>
+         </trim>
+    </insert>
+
+    <update id="updateCgoIndustryType" parameterType="CgoIndustryType">
+        update cgo_industry_type
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="industryType != null and industryType != ''">industry_type = #{industryType},</if>
+            <if test="createTime != null">create_time = #{createTime},</if>
+            <if test="updateTime != null">update_time = #{updateTime},</if>
+            <if test="isDeleted != null">is_deleted = #{isDeleted},</if>
+        </trim>
+        where id = #{id}
+    </update>
+
+    <delete id="deleteCgoIndustryTypeById" parameterType="Long">
+        delete from cgo_industry_type where id = #{id}
+    </delete>
+
+    <delete id="deleteCgoIndustryTypeByIds" parameterType="String">
+        delete from cgo_industry_type where id in 
+        <foreach item="id" collection="array" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </delete>
+</mapper>

@@ -1,0 +1,219 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.cargo.mapper.CgoBulkTransportInfoMapper">
+    
+    <resultMap type="CgoBulkTransportInfo" id="CgoBulkTransportInfoResult">
+        <result property="id"    column="id"    />
+        <result property="bulkOrderId"    column="bulk_order_id"    />
+        <result property="pickUpLocation"    column="pick_up_location"    />
+        <result property="deliveryLocation"    column="delivery_location"    />
+        <result property="pickUpDate"    column="pick_up_date"    />
+        <result property="deliveryDate"    column="delivery_date"    />
+        <result property="pickUpCompanyName"    column="pick_up_company_name"    />
+        <result property="pickUpCompanyStreetNumber"    column="pick_up_company_street_number"    />
+        <result property="pickUpCompanyPostalCode"    column="pick_up_company_postal_code"    />
+        <result property="pickUpCompanyCity"    column="pick_up_company_city"    />
+        <result property="pickUpCompanyCountry"    column="pick_up_company_country"    />
+        <result property="pickUpCustomerName"    column="pick_up_customer_name"    />
+        <result property="pickUpCustomerEmail"    column="pick_up_customer_email"    />
+        <result property="pickUpCustomerPhonePrefix"    column="pick_up_customer_phone_prefix"    />
+        <result property="pickUpCustomerPhone"    column="pick_up_customer_phone"    />
+        <result property="pickUpCustomerInformation"    column="pick_up_customer_information"    />
+        <result property="pickUpReference"    column="pick_up_reference"    />
+        <result property="deliveryCompanyName"    column="delivery_company_name"    />
+        <result property="deliveryCompanyStreetNumber"    column="delivery_company_street_number"    />
+        <result property="deliveryCompanyPostalCode"    column="delivery_company_postal_code"    />
+        <result property="deliveryCompanyCity"    column="delivery_company_city"    />
+        <result property="deliveryCompanyCountry"    column="delivery_company_country"    />
+        <result property="deliveryCustomerName"    column="delivery_customer_name"    />
+        <result property="deliveryCustomerEmail"    column="delivery_customer_email"    />
+        <result property="deliveryCustomerPhonePrefix"    column="delivery_customer_phone_prefix"    />
+        <result property="deliveryCustomerPhone"    column="delivery_customer_phone"    />
+        <result property="deliveryCustomerInformation"    column="delivery_customer_information"    />
+        <result property="deliveryReference"    column="delivery_reference"    />
+        <result property="isDeleted"    column="is_deleted"    />
+        <result property="createTime"    column="create_time"    />
+        <result property="updateTime"    column="update_time"    />
+    </resultMap>
+
+    <sql id="selectCgoBulkTransportInfoVo">
+        select id, bulk_order_id, pick_up_location, delivery_location, pick_up_date, 
+               delivery_date, pick_up_company_name, pick_up_company_street_number, pick_up_company_postal_code, 
+               pick_up_company_city, pick_up_company_country, pick_up_customer_name, 
+               pick_up_customer_email, pick_up_customer_phone_prefix, pick_up_customer_phone, pick_up_customer_information, 
+               pick_up_reference, delivery_company_name, delivery_company_street_number, delivery_company_postal_code, 
+               delivery_company_city, delivery_company_country, delivery_customer_name, delivery_customer_email, 
+               delivery_customer_phone_prefix, delivery_customer_phone, delivery_customer_information, delivery_reference, is_deleted, create_time, update_time 
+        from cgo_bulk_transport_info
+    </sql>
+
+    <select id="selectCgoBulkTransportInfoList" parameterType="CgoBulkTransportInfo" resultMap="CgoBulkTransportInfoResult">
+        <include refid="selectCgoBulkTransportInfoVo"/>
+        <where>  
+            <if test="bulkOrderId != null  and bulkOrderId != ''"> and bulk_order_id = #{bulkOrderId}</if>
+            <if test="pickUpLocation != null  and pickUpLocation != ''"> and pick_up_location = #{pickUpLocation}</if>
+            <if test="deliveryLocation != null  and deliveryLocation != ''"> and delivery_location = #{deliveryLocation}</if>
+            <if test="pickUpDate != null "> and pick_up_date = #{pickUpDate}</if>
+            <if test="deliveryDate != null "> and delivery_date = #{deliveryDate}</if>
+            <if test="pickUpCompanyName != null  and pickUpCompanyName != ''"> and pick_up_company_name = #{pickUpCompanyName}</if>
+            <if test="pickUpCompanyStreetNumber != null  and pickUpCompanyStreetNumber != ''"> and pick_up_company_street_number = #{pickUpCompanyStreetNumber}</if>
+            <if test="pickUpCompanyPostalCode != null  and pickUpCompanyPostalCode != ''"> and pick_up_company_postal_code = #{pickUpCompanyPostalCode}</if>
+            <if test="pickUpCompanyCity != null  and pickUpCompanyCity != ''"> and pick_up_company_city = #{pickUpCompanyCity}</if>
+            <if test="pickUpCompanyCountry != null  and pickUpCompanyCountry != ''"> and pick_up_company_country = #{pickUpCompanyCountry}</if>
+            <if test="pickUpCustomerName != null  and pickUpCustomerName != ''"> and pick_up_customer_name = #{pickUpCustomerName}</if>
+            <if test="pickUpCustomerEmail != null  and pickUpCustomerEmail != ''"> and pick_up_customer_email = #{pickUpCustomerEmail}</if>
+            <if test="pickUpCustomerPhonePrefix != null  and pickUpCustomerPhonePrefix != ''"> and pick_up_customer_phone_prefix = #{pickUpCustomerPhonePrefix}</if>
+            <if test="pickUpCustomerPhone != null  and pickUpCustomerPhone != ''"> and pick_up_customer_phone = #{pickUpCustomerPhone}</if>
+            <if test="pickUpCustomerInformation != null  and pickUpCustomerInformation != ''"> and pick_up_customer_information = #{pickUpCustomerInformation}</if>
+            <if test="pickUpReference != null  and pickUpReference != ''"> and pick_up_reference = #{pickUpReference}</if>
+            <if test="deliveryCompanyName != null  and deliveryCompanyName != ''"> and delivery_company_name = #{deliveryCompanyName}</if>
+            <if test="deliveryCompanyStreetNumber != null  and deliveryCompanyStreetNumber != ''"> and delivery_company_street_number = #{deliveryCompanyStreetNumber}</if>
+            <if test="deliveryCompanyPostalCode != null  and deliveryCompanyPostalCode != ''"> and delivery_company_postal_code = #{deliveryCompanyPostalCode}</if>
+            <if test="deliveryCompanyCity != null  and deliveryCompanyCity != ''"> and delivery_company_city = #{deliveryCompanyCity}</if>
+            <if test="deliveryCompanyCountry != null  and deliveryCompanyCountry != ''"> and delivery_company_country = #{deliveryCompanyCountry}</if>
+            <if test="deliveryCustomerName != null  and deliveryCustomerName != ''"> and delivery_customer_name = #{deliveryCustomerName}</if>
+            <if test="deliveryCustomerEmail != null  and deliveryCustomerEmail != ''"> and delivery_customer_email = #{deliveryCustomerEmail}</if>
+            <if test="deliveryCustomerPhonePrefix != null  and deliveryCustomerPhonePrefix != ''"> and delivery_customer_phone_prefix = #{deliveryCustomerPhonePrefix}</if>
+            <if test="deliveryCustomerPhone != null  and deliveryCustomerPhone != ''"> and delivery_customer_phone = #{deliveryCustomerPhone}</if>
+            <if test="deliveryCustomerInformation != null  and deliveryCustomerInformation != ''"> and delivery_customer_information = #{deliveryCustomerInformation}</if>
+            <if test="isDeleted != null "> and is_deleted = #{isDeleted}</if>
+        </where>
+    </select>
+    
+    <select id="selectCgoBulkTransportInfoById" parameterType="Long" resultMap="CgoBulkTransportInfoResult">
+        <include refid="selectCgoBulkTransportInfoVo"/>
+        where id = #{id}
+    </select>
+
+    <select id="selectCgoBulkTransportInfoByOrderId" parameterType="String" resultMap="CgoBulkTransportInfoResult">
+        <include refid="selectCgoBulkTransportInfoVo"/>
+        where bulk_order_id = #{bulkOrderId} and is_deleted = 0
+    </select>
+
+    <select id="selectCgoBulkTransportInfoByOrderIds" parameterType="java.util.List" resultMap="CgoBulkTransportInfoResult">
+        <include refid="selectCgoBulkTransportInfoVo"/>
+        where is_deleted = 0
+        <if test="list != null and list.size() > 0">
+            and bulk_order_id in
+            <foreach item="bulkOrderId" collection="list" open="(" separator="," close=")">
+                #{bulkOrderId}
+            </foreach>
+        </if>
+    </select>
+
+        
+    <insert id="insertCgoBulkTransportInfo" parameterType="CgoBulkTransportInfo" useGeneratedKeys="true" keyProperty="id">
+        insert into cgo_bulk_transport_info
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="bulkOrderId != null and bulkOrderId != ''">bulk_order_id,</if>
+            <if test="pickUpLocation != null and pickUpLocation != ''">pick_up_location,</if>
+            <if test="deliveryLocation != null and deliveryLocation != ''">delivery_location,</if>
+            <if test="pickUpDate != null">pick_up_date,</if>
+            <if test="deliveryDate != null">delivery_date,</if>
+            <if test="pickUpCompanyName != null and pickUpCompanyName != ''">pick_up_company_name,</if>
+            <if test="pickUpCompanyStreetNumber != null and pickUpCompanyStreetNumber != ''">pick_up_company_street_number,</if>
+            <if test="pickUpCompanyPostalCode != null and pickUpCompanyPostalCode != ''">pick_up_company_postal_code,</if>
+            <if test="pickUpCompanyCity != null and pickUpCompanyCity != ''">pick_up_company_city,</if>
+            <if test="pickUpCompanyCountry != null and pickUpCompanyCountry != ''">pick_up_company_country,</if>
+            <if test="pickUpCustomerName != null and pickUpCustomerName != ''">pick_up_customer_name,</if>
+            <if test="pickUpCustomerEmail != null and pickUpCustomerEmail != ''">pick_up_customer_email,</if>
+            <if test="pickUpCustomerPhonePrefix != null and pickUpCustomerPhonePrefix != ''">pick_up_customer_phone_prefix,</if>
+            <if test="pickUpCustomerPhone != null and pickUpCustomerPhone != ''">pick_up_customer_phone,</if>
+            <if test="pickUpCustomerInformation != null and pickUpCustomerInformation != ''">pick_up_customer_information,</if>
+            <if test="pickUpReference != null and pickUpReference != ''">pick_up_reference,</if>
+            <if test="deliveryCompanyName != null and deliveryCompanyName != ''">delivery_company_name,</if>
+            <if test="deliveryCompanyStreetNumber != null and deliveryCompanyStreetNumber != ''">delivery_company_street_number,</if>
+            <if test="deliveryCompanyPostalCode != null and deliveryCompanyPostalCode != ''">delivery_company_postal_code,</if>
+            <if test="deliveryCompanyCity != null and deliveryCompanyCity != ''">delivery_company_city,</if>
+            <if test="deliveryCompanyCountry != null and deliveryCompanyCountry != ''">delivery_company_country,</if>
+            <if test="deliveryCustomerName != null and deliveryCustomerName != ''">delivery_customer_name,</if>
+            <if test="deliveryCustomerEmail != null and deliveryCustomerEmail != ''">delivery_customer_email,</if>
+            <if test="deliveryCustomerPhonePrefix != null and deliveryCustomerPhonePrefix != ''">delivery_customer_phone_prefix,</if>
+            <if test="deliveryCustomerPhone != null and deliveryCustomerPhone != ''">delivery_customer_phone,</if>
+            <if test="deliveryCustomerInformation != null and deliveryCustomerInformation != ''">delivery_customer_information,</if>
+            <if test="deliveryReference != null and deliveryReference != ''">delivery_reference,</if>
+            <if test="isDeleted != null">is_deleted,</if>
+            create_time
+        </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="bulkOrderId != null and bulkOrderId != ''">#{bulkOrderId},</if>
+            <if test="pickUpLocation != null and pickUpLocation != ''">#{pickUpLocation},</if>
+            <if test="deliveryLocation != null and deliveryLocation != ''">#{deliveryLocation},</if>
+            <if test="pickUpDate != null">#{pickUpDate},</if>
+            <if test="deliveryDate != null">#{deliveryDate},</if>
+            <if test="pickUpCompanyName != null and pickUpCompanyName != ''">#{pickUpCompanyName},</if>
+            <if test="pickUpCompanyStreetNumber != null and pickUpCompanyStreetNumber != ''">#{pickUpCompanyStreetNumber},</if>
+            <if test="pickUpCompanyPostalCode != null and pickUpCompanyPostalCode != ''">#{pickUpCompanyPostalCode},</if>
+            <if test="pickUpCompanyCity != null and pickUpCompanyCity != ''">#{pickUpCompanyCity},</if>
+            <if test="pickUpCompanyCountry != null and pickUpCompanyCountry != ''">#{pickUpCompanyCountry},</if>
+            <if test="pickUpCustomerName != null and pickUpCustomerName != ''">#{pickUpCustomerName},</if>
+            <if test="pickUpCustomerEmail != null and pickUpCustomerEmail != ''">#{pickUpCustomerEmail},</if>
+            <if test="pickUpCustomerPhonePrefix != null and pickUpCustomerPhonePrefix != ''">#{pickUpCustomerPhonePrefix},</if>
+            <if test="pickUpCustomerPhone != null and pickUpCustomerPhone != ''">#{pickUpCustomerPhone},</if>
+            <if test="pickUpCustomerInformation != null and pickUpCustomerInformation != ''">#{pickUpCustomerInformation},</if>
+            <if test="pickUpReference != null and pickUpReference != ''">#{pickUpReference},</if>
+            <if test="deliveryCompanyName != null and deliveryCompanyName != ''">#{deliveryCompanyName},</if>
+            <if test="deliveryCompanyStreetNumber != null and deliveryCompanyStreetNumber != ''">#{deliveryCompanyStreetNumber},</if>
+            <if test="deliveryCompanyPostalCode != null and deliveryCompanyPostalCode != ''">#{deliveryCompanyPostalCode},</if>
+            <if test="deliveryCompanyCity != null and deliveryCompanyCity != ''">#{deliveryCompanyCity},</if>
+            <if test="deliveryCompanyCountry != null and deliveryCompanyCountry != ''">#{deliveryCompanyCountry},</if>
+            <if test="deliveryCustomerName != null and deliveryCustomerName != ''">#{deliveryCustomerName},</if>
+            <if test="deliveryCustomerEmail != null and deliveryCustomerEmail != ''">#{deliveryCustomerEmail},</if>
+            <if test="deliveryCustomerPhonePrefix != null and deliveryCustomerPhonePrefix != ''">#{deliveryCustomerPhonePrefix},</if>
+            <if test="deliveryCustomerPhone != null and deliveryCustomerPhone != ''">#{deliveryCustomerPhone},</if>
+            <if test="deliveryCustomerInformation != null and deliveryCustomerInformation != ''">#{deliveryCustomerInformation},</if>
+            <if test="deliveryReference != null and deliveryReference != ''">#{deliveryReference},</if>
+            <if test="isDeleted != null">#{isDeleted},</if>
+            now()
+        </trim>
+    </insert>
+
+    <update id="updateCgoBulkTransportInfo" parameterType="CgoBulkTransportInfo">
+        update cgo_bulk_transport_info
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="bulkOrderId != null and bulkOrderId != ''">bulk_order_id = #{bulkOrderId},</if>
+            <if test="pickUpLocation != null and pickUpLocation != ''">pick_up_location = #{pickUpLocation},</if>
+            <if test="deliveryLocation != null and deliveryLocation != ''">delivery_location = #{deliveryLocation},</if>
+            <if test="pickUpDate != null">pick_up_date = #{pickUpDate},</if>
+            <if test="deliveryDate != null">delivery_date = #{deliveryDate},</if>
+            <if test="pickUpCompanyName != null and pickUpCompanyName != ''">pick_up_company_name = #{pickUpCompanyName},</if>
+            <if test="pickUpCompanyStreetNumber != null and pickUpCompanyStreetNumber != ''">pick_up_company_street_number = #{pickUpCompanyStreetNumber},</if>
+            <if test="pickUpCompanyPostalCode != null and pickUpCompanyPostalCode != ''">pick_up_company_postal_code = #{pickUpCompanyPostalCode},</if>
+            <if test="pickUpCompanyCity != null and pickUpCompanyCity != ''">pick_up_company_city = #{pickUpCompanyCity},</if>
+            <if test="pickUpCompanyCountry != null and pickUpCompanyCountry != ''">pick_up_company_country = #{pickUpCompanyCountry},</if>
+            <if test="pickUpCustomerName != null and pickUpCustomerName != ''">pick_up_customer_name = #{pickUpCustomerName},</if>
+            <if test="pickUpCustomerEmail != null and pickUpCustomerEmail != ''">pick_up_customer_email = #{pickUpCustomerEmail},</if>
+            <if test="pickUpCustomerPhonePrefix != null and pickUpCustomerPhonePrefix != ''">pick_up_customer_phone_prefix = #{pickUpCustomerPhonePrefix},</if>
+            <if test="pickUpCustomerPhone != null and pickUpCustomerPhone != ''">pick_up_customer_phone = #{pickUpCustomerPhone},</if>
+            <if test="pickUpCustomerInformation != null and pickUpCustomerInformation != ''">pick_up_customer_information = #{pickUpCustomerInformation},</if>
+            <if test="pickUpReference != null and pickUpReference != ''">pick_up_reference = #{pickUpReference},</if>
+            <if test="deliveryCompanyName != null and deliveryCompanyName != ''">delivery_company_name = #{deliveryCompanyName},</if>
+            <if test="deliveryCompanyStreetNumber != null and deliveryCompanyStreetNumber != ''">delivery_company_street_number = #{deliveryCompanyStreetNumber},</if>
+            <if test="deliveryCompanyPostalCode != null and deliveryCompanyPostalCode != ''">delivery_company_postal_code = #{deliveryCompanyPostalCode},</if>
+            <if test="deliveryCompanyCity != null and deliveryCompanyCity != ''">delivery_company_city = #{deliveryCompanyCity},</if>
+            <if test="deliveryCompanyCountry != null and deliveryCompanyCountry != ''">delivery_company_country = #{deliveryCompanyCountry},</if>
+            <if test="deliveryCustomerName != null and deliveryCustomerName != ''">delivery_customer_name = #{deliveryCustomerName},</if>
+            <if test="deliveryCustomerEmail != null and deliveryCustomerEmail != ''">delivery_customer_email = #{deliveryCustomerEmail},</if>
+            <if test="deliveryCustomerPhonePrefix != null and deliveryCustomerPhonePrefix != ''">delivery_customer_phone_prefix = #{deliveryCustomerPhonePrefix},</if>
+            <if test="deliveryCustomerPhone != null and deliveryCustomerPhone != ''">delivery_customer_phone = #{deliveryCustomerPhone},</if>
+            <if test="deliveryCustomerInformation != null and deliveryCustomerInformation != ''">delivery_customer_information = #{deliveryCustomerInformation},</if>
+            <if test="deliveryReference != null and deliveryReference != ''">delivery_reference = #{deliveryReference},</if>
+            <if test="isDeleted != null">is_deleted = #{isDeleted},</if>
+            update_time = now()
+        </trim>
+        where id = #{id}
+    </update>
+
+    <delete id="deleteCgoBulkTransportInfoById" parameterType="Long">
+        update cgo_bulk_transport_info set is_deleted = 1 where id = #{id}
+    </delete>
+
+    <delete id="deleteCgoBulkTransportInfoByIds" parameterType="String">
+        update cgo_bulk_transport_info set is_deleted = 1 where id in 
+        <foreach item="id" collection="array" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </delete>
+</mapper>

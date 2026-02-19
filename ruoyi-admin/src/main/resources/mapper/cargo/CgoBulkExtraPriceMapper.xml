@@ -1,0 +1,95 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.cargo.mapper.CgoBulkExtraPriceMapper">
+    
+    <resultMap type="CgoBulkExtraPrice" id="CgoBulkExtraPriceResult">
+        <result property="id"    column="id"    />
+        <result property="bulkOrderId"    column="bulk_order_id"    />
+        <result property="extraFeeName"    column="extra_fee_name"    />
+        <result property="extraFee"    column="extra_fee"    />
+        <result property="createTime"    column="create_time"    />
+        <result property="updateTime"    column="update_time"    />
+        <result property="isDeleted"    column="is_deleted"    />
+    </resultMap>
+
+    <sql id="selectCgoBulkExtraPriceVo">
+        select id, bulk_order_id, extra_fee_name, extra_fee, create_time, update_time, is_deleted from cgo_bulk_extra_price
+    </sql>
+
+    <select id="selectCgoBulkExtraPriceList" parameterType="CgoBulkExtraPrice" resultMap="CgoBulkExtraPriceResult">
+        <include refid="selectCgoBulkExtraPriceVo"/>
+        <where>  
+            <if test="bulkOrderId != null  and bulkOrderId != ''"> and bulk_order_id = #{bulkOrderId}</if>
+            <if test="extraFeeName != null  and extraFeeName != ''"> and extra_fee_name like concat('%', #{extraFeeName}, '%')</if>
+            <if test="extraFee != null "> and extra_fee = #{extraFee}</if>
+            and is_deleted = 0
+        </where>
+    </select>
+    
+    <select id="selectCgoBulkExtraPriceById" parameterType="Long" resultMap="CgoBulkExtraPriceResult">
+        <include refid="selectCgoBulkExtraPriceVo"/>
+        where id = #{id} and is_deleted = 0
+    </select>
+
+    <select id="selectCgoBulkExtraPriceByOrderId" parameterType="String" resultMap="CgoBulkExtraPriceResult">
+        <include refid="selectCgoBulkExtraPriceVo"/>
+        where bulk_order_id = #{bulkOrderId} and is_deleted = 0
+    </select>
+
+    <select id="selectCgoBulkExtraPriceByOrderIds" parameterType="java.util.List" resultMap="CgoBulkExtraPriceResult">
+        <include refid="selectCgoBulkExtraPriceVo"/>
+        where is_deleted = 0
+        <if test="list != null and list.size() > 0">
+            and bulk_order_id in
+            <foreach item="bulkOrderId" collection="list" open="(" separator="," close=")">
+                #{bulkOrderId}
+            </foreach>
+        </if>
+    </select>
+        
+    <insert id="insertCgoBulkExtraPrice" parameterType="CgoBulkExtraPrice" useGeneratedKeys="true" keyProperty="id">
+        insert into cgo_bulk_extra_price
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="bulkOrderId != null and bulkOrderId != ''">bulk_order_id,</if>
+            <if test="extraFeeName != null and extraFeeName != ''">extra_fee_name,</if>
+            <if test="extraFee != null">extra_fee,</if>
+            <if test="createTime != null">create_time,</if>
+            <if test="updateTime != null">update_time,</if>
+            <if test="isDeleted != null">is_deleted,</if>
+         </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="bulkOrderId != null and bulkOrderId != ''">#{bulkOrderId},</if>
+            <if test="extraFeeName != null and extraFeeName != ''">#{extraFeeName},</if>
+            <if test="extraFee != null">#{extraFee},</if>
+            <if test="createTime != null">#{createTime},</if>
+            <if test="updateTime != null">#{updateTime},</if>
+            <if test="isDeleted != null">#{isDeleted},</if>
+         </trim>
+    </insert>
+
+    <update id="updateCgoBulkExtraPrice" parameterType="CgoBulkExtraPrice">
+        update cgo_bulk_extra_price
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="bulkOrderId != null and bulkOrderId != ''">bulk_order_id = #{bulkOrderId},</if>
+            <if test="extraFeeName != null and extraFeeName != ''">extra_fee_name = #{extraFeeName},</if>
+            <if test="extraFee != null">extra_fee = #{extraFee},</if>
+            <if test="createTime != null">create_time = #{createTime},</if>
+            <if test="updateTime != null">update_time = #{updateTime},</if>
+            <if test="isDeleted != null">is_deleted = #{isDeleted},</if>
+        </trim>
+        where id = #{id}
+    </update>
+
+    <delete id="deleteCgoBulkExtraPriceById" parameterType="Long">
+        update cgo_bulk_extra_price set is_deleted = 1 where id = #{id}
+    </delete>
+
+    <delete id="deleteCgoBulkExtraPriceByIds" parameterType="String">
+        update cgo_bulk_extra_price set is_deleted = 1 where id in 
+        <foreach item="id" collection="array" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </delete>
+</mapper>

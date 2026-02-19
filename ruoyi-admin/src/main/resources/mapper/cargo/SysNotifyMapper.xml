@@ -1,0 +1,76 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.cargo.mapper.SysNotifyMapper">
+
+    <resultMap type="SysNotify" id="SysNotifyResult">
+        <result property="id" column="id"/>
+        <result property="userId" column="user_id"/>
+        <result property="title" column="title"/>
+        <result property="content" column="content"/>
+        <result property="type" column="type"/>
+        <result property="isRead" column="is_read"/>
+        <result property="createTime" column="create_time"/>
+        <result property="readTime" column="read_time"/>
+        <result property="isDeleted" column="is_deleted"/>
+    </resultMap>
+
+    <sql id="selectNotifyVo">
+        SELECT id, user_id, title, content, type, is_read, create_time, read_time, is_deleted
+        FROM sys_notify
+    </sql>
+
+    <insert id="insertNotify" parameterType="SysNotify" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO sys_notify (user_id, title, content, type, is_read, create_time, is_deleted)
+        VALUES (#{userId}, #{title}, #{content}, #{type}, #{isRead}, #{createTime}, #{isDeleted})
+    </insert>
+
+    <select id="selectNotifyListByUserId" resultMap="SysNotifyResult">
+        <include refid="selectNotifyVo"/>
+        WHERE user_id = #{userId} AND is_deleted = 0
+        ORDER BY create_time DESC
+    </select>
+
+    <select id="selectNotifyById" resultMap="SysNotifyResult">
+        <include refid="selectNotifyVo"/>
+        WHERE id = #{id} AND is_deleted = 0
+    </select>
+
+    <update id="updateNotifyReadStatus">
+        UPDATE sys_notify 
+        SET is_read = #{read}, read_time = NOW() 
+        WHERE id = #{id}
+    </update>
+
+    <select id="countUnreadByUserId" resultType="int">
+        SELECT COUNT(*) FROM sys_notify 
+        WHERE user_id = #{userId} AND is_read = 0 AND is_deleted = 0
+    </select>
+
+    <update id="batchMarkAsRead">
+        UPDATE sys_notify 
+        SET is_read = 1, read_time = NOW() 
+        WHERE id IN
+        <foreach item="id" collection="ids" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </update>
+
+    <update id="deleteByUserId">
+        UPDATE sys_notify SET is_deleted = 1 WHERE user_id = #{userId}
+    </update>
+
+    <update id="deleteById">
+        UPDATE sys_notify SET is_deleted = 1 WHERE id = #{id}
+    </update>
+
+    <select id="selectAdminUserIds" resultType="Long">
+        SELECT DISTINCT u.user_id
+        FROM sys_user u
+        INNER JOIN sys_user_role ur ON u.user_id = ur.user_id
+        INNER JOIN sys_role r ON ur.role_id = r.role_id
+        WHERE r.role_key IN ('admin', 'system', 'finance') OR u.user_id = 1
+    </select>
+
+</mapper>

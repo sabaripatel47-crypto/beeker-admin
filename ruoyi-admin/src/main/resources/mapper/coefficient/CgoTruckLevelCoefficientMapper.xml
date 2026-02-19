@@ -1,0 +1,79 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.cargo.mapper.CgoTruckLevelCoefficientMapper">
+    
+    <resultMap type="CgoTruckLevelCoefficient" id="CgoTruckLevelCoefficientResult">
+        <result property="id"    column="id"    />
+        <result property="levelCode"    column="level_code"    />
+        <result property="profitCoefficient"    column="profit_coefficient"    />
+        <result property="createTime"    column="create_time"    />
+        <result property="updateTime"    column="update_time"    />
+        <result property="isDeleted"    column="is_deleted"    />
+    </resultMap>
+
+    <sql id="selectCgoTruckLevelCoefficientVo">
+        select id, level_code, profit_coefficient, create_time, update_time, is_deleted from cgo_truck_level_coefficient
+    </sql>
+
+    <select id="selectCgoTruckLevelCoefficientList" parameterType="CgoTruckLevelCoefficient" resultMap="CgoTruckLevelCoefficientResult">
+        <include refid="selectCgoTruckLevelCoefficientVo"/>
+        <where>
+            is_deleted = 0
+            <if test="levelCode != null  and levelCode != ''"> and level_code = #{levelCode}</if>
+            <if test="profitCoefficient != null "> and profit_coefficient = #{profitCoefficient}</if>
+        </where>
+    </select>
+    
+    <select id="selectCgoTruckLevelCoefficientById" parameterType="Long" resultMap="CgoTruckLevelCoefficientResult">
+        <include refid="selectCgoTruckLevelCoefficientVo"/>
+        where id = #{id} and is_deleted = 0
+    </select>
+
+    <select id="selectCgoTruckLevelCoefficientByLevelCode" parameterType="String" resultMap="CgoTruckLevelCoefficientResult">
+        <include refid="selectCgoTruckLevelCoefficientVo"/>
+        where level_code = #{levelCode} and is_deleted = 0
+    </select>
+
+    <insert id="insertCgoTruckLevelCoefficient" parameterType="CgoTruckLevelCoefficient" useGeneratedKeys="true" keyProperty="id">
+        insert into cgo_truck_level_coefficient
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="levelCode != null and levelCode != ''">level_code,</if>
+            <if test="profitCoefficient != null">profit_coefficient,</if>
+            <if test="createTime != null">create_time,</if>
+            <if test="updateTime != null">update_time,</if>
+            <if test="isDeleted != null">is_deleted,</if>
+         </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="levelCode != null and levelCode != ''">#{levelCode},</if>
+            <if test="profitCoefficient != null">#{profitCoefficient},</if>
+            <if test="createTime != null">#{createTime},</if>
+            <if test="updateTime != null">#{updateTime},</if>
+            <if test="isDeleted != null">#{isDeleted},</if>
+         </trim>
+    </insert>
+
+    <update id="updateCgoTruckLevelCoefficient" parameterType="CgoTruckLevelCoefficient">
+        update cgo_truck_level_coefficient
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="levelCode != null and levelCode != ''">level_code = #{levelCode},</if>
+            <if test="profitCoefficient != null">profit_coefficient = #{profitCoefficient},</if>
+            <if test="createTime != null">create_time = #{createTime},</if>
+            <if test="updateTime != null">update_time = #{updateTime},</if>
+            <if test="isDeleted != null">is_deleted = #{isDeleted},</if>
+        </trim>
+        where id = #{id}
+    </update>
+
+    <update id="deleteCgoTruckLevelCoefficientById" parameterType="Long">
+        update cgo_truck_level_coefficient set is_deleted = 1 where id = #{id}
+    </update>
+
+    <update id="deleteCgoTruckLevelCoefficientByIds" parameterType="String">
+        update cgo_truck_level_coefficient set is_deleted = 1 where id in
+        <foreach item="id" collection="array" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </update>
+</mapper>

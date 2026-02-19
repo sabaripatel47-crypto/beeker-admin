@@ -1,0 +1,78 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.cargo.mapper.CgoBulkLevelCoefficientMapper">
+    
+    <resultMap type="CgoBulkLevelCoefficient" id="CgoBulkLevelCoefficientResult">
+        <result property="id"    column="id"    />
+        <result property="levelCode"    column="level_code"    />
+        <result property="profitCoefficient"    column="profit_coefficient"    />
+        <result property="isDeleted"    column="is_deleted"    />
+        <result property="createTime"    column="create_time"    />
+        <result property="updateTime"    column="update_time"    />
+    </resultMap>
+
+    <sql id="selectCgoBulkLevelCoefficientVo">
+        select id, level_code, profit_coefficient, is_deleted, create_time, update_time 
+        from cgo_bulk_level_coefficient
+    </sql>
+
+    <select id="selectCgoBulkLevelCoefficientList" parameterType="CgoBulkLevelCoefficient" resultMap="CgoBulkLevelCoefficientResult">
+        <include refid="selectCgoBulkLevelCoefficientVo"/>
+        <where>
+            is_deleted = 0
+            <if test="levelCode != null and levelCode != ''"> and level_code = #{levelCode}</if>
+        </where>
+        order by create_time desc
+    </select>
+    
+    <select id="selectCgoBulkLevelCoefficientById" parameterType="Long" resultMap="CgoBulkLevelCoefficientResult">
+        <include refid="selectCgoBulkLevelCoefficientVo"/>
+        where id = #{id} and is_deleted = 0
+    </select>
+
+    <select id="selectProfitCoefficientByCustomerLevel" parameterType="String" resultType="BigDecimal">
+        select profit_coefficient 
+        from cgo_bulk_level_coefficient 
+        where level_code = #{customerLevel} and is_deleted = 0
+    </select>
+        
+    <insert id="insertCgoBulkLevelCoefficient" parameterType="CgoBulkLevelCoefficient" useGeneratedKeys="true" keyProperty="id">
+        insert into cgo_bulk_level_coefficient
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="levelCode != null and levelCode != ''">level_code,</if>
+            <if test="profitCoefficient != null">profit_coefficient,</if>
+            <if test="isDeleted != null">is_deleted,</if>
+            create_time
+        </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="levelCode != null and levelCode != ''">#{levelCode},</if>
+            <if test="profitCoefficient != null">#{profitCoefficient},</if>
+            <if test="isDeleted != null">#{isDeleted},</if>
+            now()
+        </trim>
+    </insert>
+
+    <update id="updateCgoBulkLevelCoefficient" parameterType="CgoBulkLevelCoefficient">
+        update cgo_bulk_level_coefficient
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="levelCode != null and levelCode != ''">level_code = #{levelCode},</if>
+            <if test="profitCoefficient != null">profit_coefficient = #{profitCoefficient},</if>
+            <if test="isDeleted != null">is_deleted = #{isDeleted},</if>
+            update_time = now()
+        </trim>
+        where id = #{id}
+    </update>
+
+    <delete id="deleteCgoBulkLevelCoefficientById" parameterType="Long">
+        update cgo_bulk_level_coefficient set is_deleted = 1 where id = #{id}
+    </delete>
+
+    <delete id="deleteCgoBulkLevelCoefficientByIds" parameterType="String">
+        update cgo_bulk_level_coefficient set is_deleted = 1 where id in 
+        <foreach item="id" collection="array" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </delete>
+</mapper>

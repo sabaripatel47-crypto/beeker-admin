@@ -1,0 +1,96 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.cargo.mapper.CgoCountryCodeMapper">
+    
+    <resultMap type="CgoCountryCode" id="CgoCountryCodeResult">
+        <result property="id" column="id" />
+        <result property="iso2" column="iso2" />
+        <result property="iso3" column="iso3" />
+        <result property="nameCn" column="name_cn" />
+        <result property="nameEn" column="name_en" />
+        <result property="phone" column="phone" />
+        <result property="createTime" column="create_time" />
+        <result property="updateTime" column="update_time" />
+        <result property="isDeleted" column="is_deleted" />
+    </resultMap>
+
+    <sql id="selectCgoCountryCodeVo">
+        select id, iso2, iso3, name_cn, name_en, phone, create_time, update_time, is_deleted
+        from cgo_country_code
+    </sql>
+
+    <select id="selectCgoCountryCodeById" parameterType="int" resultMap="CgoCountryCodeResult">
+        <include refid="selectCgoCountryCodeVo"/>
+        where id = #{id}
+    </select>
+
+    <select id="selectCgoCountryCodeList" parameterType="CgoCountryCode" resultMap="CgoCountryCodeResult">
+        <include refid="selectCgoCountryCodeVo"/>
+        <where>
+            is_deleted = 0
+            <if test="iso2 != null and iso2 != ''">and iso2 = #{iso2}</if>
+            <if test="iso3 != null and iso3 != ''">and iso3 = #{iso3}</if>
+            <if test="nameCn != null and nameCn != ''">and name_cn like concat('%', #{nameCn}, '%')</if>
+            <if test="nameEn != null and nameEn != ''">and name_en like concat('%', #{nameEn}, '%')</if>
+            <if test="phone != null and phone != ''">and phone = #{phone}</if>
+        </where>
+        order by name_cn asc
+    </select>
+
+    <select id="selectCgoCountryCodeOptions" resultMap="CgoCountryCodeResult">
+        <include refid="selectCgoCountryCodeVo"/>
+        where is_deleted = 0
+        order by name_cn asc
+    </select>
+
+    <insert id="insertCgoCountryCode" parameterType="CgoCountryCode" useGeneratedKeys="true" keyProperty="id">
+        insert into cgo_country_code
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="iso2 != null">iso2,</if>
+            <if test="iso3 != null">iso3,</if>
+            <if test="nameCn != null">name_cn,</if>
+            <if test="nameEn != null">name_en,</if>
+            <if test="phone != null">phone,</if>
+            <if test="isDeleted != null">is_deleted,</if>
+            <if test="createTime != null">create_time,</if>
+            <if test="updateTime != null">update_time,</if>
+        </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="iso2 != null">#{iso2},</if>
+            <if test="iso3 != null">#{iso3},</if>
+            <if test="nameCn != null">#{nameCn},</if>
+            <if test="nameEn != null">#{nameEn},</if>
+            <if test="phone != null">#{phone},</if>
+            <if test="isDeleted != null">#{isDeleted},</if>
+            <if test="createTime != null">#{createTime},</if>
+            <if test="updateTime != null">#{updateTime},</if>
+        </trim>
+    </insert>
+
+    <update id="updateCgoCountryCode" parameterType="CgoCountryCode">
+        update cgo_country_code
+        <trim prefix="set" suffixOverrides=",">
+            <if test="iso2 != null">iso2 = #{iso2},</if>
+            <if test="iso3 != null">iso3 = #{iso3},</if>
+            <if test="nameCn != null">name_cn = #{nameCn},</if>
+            <if test="nameEn != null">name_en = #{nameEn},</if>
+            <if test="phone != null">phone = #{phone},</if>
+            <if test="isDeleted != null">is_deleted = #{isDeleted},</if>
+            update_time = now()
+        </trim>
+        where id = #{id}
+    </update>
+
+    <delete id="deleteCgoCountryCodeById" parameterType="int">
+        update cgo_country_code set is_deleted = 1, update_time = now() where id = #{id}
+    </delete>
+
+    <delete id="deleteCgoCountryCodeByIds" parameterType="int">
+        update cgo_country_code set is_deleted = 1, update_time = now() where id in
+        <foreach collection="array" item="id" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </delete>
+</mapper>

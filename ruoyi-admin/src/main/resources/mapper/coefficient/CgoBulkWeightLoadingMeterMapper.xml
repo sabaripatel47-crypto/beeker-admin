@@ -1,0 +1,113 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.cargo.mapper.CgoBulkWeightLoadingMeterMapper">
+    
+    <resultMap type="CgoBulkWeightLoadingMeter" id="CgoBulkWeightLoadingMeterResult">
+        <result property="id"    column="id"    />
+        <result property="weight"    column="weight"    />
+        <result property="loadingMeter"    column="loading_meter"    />
+        <result property="value"    column="value"    />
+        <result property="isDeleted"    column="is_deleted"    />
+        <result property="createTime"    column="create_time"    />
+        <result property="updateTime"    column="update_time"    />
+    </resultMap>
+
+    <sql id="selectCgoBulkWeightLoadingMeterVo">
+        select id, weight, loading_meter, value, is_deleted, create_time, update_time 
+        from cgo_bulk_weight_loading_meter
+    </sql>
+
+    <select id="selectCgoBulkWeightLoadingMeterList" parameterType="CgoBulkWeightLoadingMeter" resultMap="CgoBulkWeightLoadingMeterResult">
+        <include refid="selectCgoBulkWeightLoadingMeterVo"/>
+        <where>
+            is_deleted = 0
+            <if test="weight != null"> and weight = #{weight}</if>
+            <if test="loadingMeter != null"> and loading_meter = #{loadingMeter}</if>
+        </where>
+        order by weight asc, loading_meter asc
+    </select>
+    
+    <select id="selectCgoBulkWeightLoadingMeterById" parameterType="Long" resultMap="CgoBulkWeightLoadingMeterResult">
+        <include refid="selectCgoBulkWeightLoadingMeterVo"/>
+        where id = #{id} and is_deleted = 0
+    </select>
+
+    <select id="selectMaxWeight" resultType="double">
+        select max(weight) from cgo_bulk_weight_loading_meter where is_deleted = 0
+    </select>
+
+    <select id="selectValueByWeightAndLoadingMeter" resultType="BigDecimal">
+        select sum(value)
+        from cgo_bulk_weight_loading_meter
+        where is_deleted = 0
+        and weight &lt;= (
+        select min(weight)
+        from cgo_bulk_weight_loading_meter
+        where is_deleted = 0
+        and weight &gt;= #{weight}
+        )
+        and loading_meter = (
+        select min(loading_meter)
+        from cgo_bulk_weight_loading_meter
+        where is_deleted = 0
+        and loading_meter &gt; #{loadingMeter}
+        )
+    </select>
+
+    <select id="selectAllValidCgoBulkWeightLoadingMeter" resultMap="CgoBulkWeightLoadingMeterResult">
+        <include refid="selectCgoBulkWeightLoadingMeterVo"/>
+        where is_deleted = 0
+        order by weight asc, loading_meter asc
+    </select>
+        
+    <insert id="insertCgoBulkWeightLoadingMeter" parameterType="CgoBulkWeightLoadingMeter" useGeneratedKeys="true" keyProperty="id">
+        insert into cgo_bulk_weight_loading_meter
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="weight != null">weight,</if>
+            <if test="loadingMeter != null">loading_meter,</if>
+            <if test="value != null">value,</if>
+            <if test="isDeleted != null">is_deleted,</if>
+            create_time
+        </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="weight != null">#{weight},</if>
+            <if test="loadingMeter != null">#{loadingMeter},</if>
+            <if test="value != null">#{value},</if>
+            <if test="isDeleted != null">#{isDeleted},</if>
+            now()
+        </trim>
+    </insert>
+
+    <insert id="insertCgoBulkWeightLoadingMeterList" parameterType="java.util.List">
+        insert into cgo_bulk_weight_loading_meter (weight, loading_meter, value, is_deleted, create_time)
+        values
+        <foreach collection="list" item="item" separator=",">
+            (#{item.weight}, #{item.loadingMeter}, #{item.value}, 0, now())
+        </foreach>
+    </insert>
+
+    <update id="updateCgoBulkWeightLoadingMeter" parameterType="CgoBulkWeightLoadingMeter">
+        update cgo_bulk_weight_loading_meter
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="weight != null">weight = #{weight},</if>
+            <if test="loadingMeter != null">loading_meter = #{loadingMeter},</if>
+            <if test="value != null">value = #{value},</if>
+            <if test="isDeleted != null">is_deleted = #{isDeleted},</if>
+            update_time = now()
+        </trim>
+        where id = #{id}
+    </update>
+
+    <delete id="deleteCgoBulkWeightLoadingMeterById" parameterType="Long">
+        update cgo_bulk_weight_loading_meter set is_deleted = 1 where id = #{id}
+    </delete>
+
+    <delete id="deleteCgoBulkWeightLoadingMeterByIds" parameterType="String">
+        update cgo_bulk_weight_loading_meter set is_deleted = 1 where id in 
+        <foreach item="id" collection="array" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </delete>
+</mapper>

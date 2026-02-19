@@ -1,0 +1,78 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.cargo.mapper.CgoBulkRequirementMapper">
+    
+    <resultMap type="CgoBulkRequirement" id="CgoBulkRequirementResult">
+        <result property="id"    column="id"    />
+        <result property="requirementName"    column="requirement_name"    />
+        <result property="requirementPrice"    column="requirement_price"    />
+        <result property="isDeleted"    column="is_deleted"    />
+        <result property="createTime"    column="create_time"    />
+        <result property="updateTime"    column="update_time"    />
+    </resultMap>
+
+    <sql id="selectCgoBulkRequirementVo">
+        select id, requirement_name, requirement_price, is_deleted, create_time, update_time 
+        from cgo_bulk_requirement
+    </sql>
+
+    <select id="selectCgoBulkRequirementList" parameterType="CgoBulkRequirement" resultMap="CgoBulkRequirementResult">
+        <include refid="selectCgoBulkRequirementVo"/>
+        <where>
+            is_deleted = 0
+            <if test="requirementName != null and requirementName != ''"> and requirement_name like concat('%', #{requirementName}, '%')</if>
+        </where>
+        order by create_time desc
+    </select>
+    
+    <select id="selectCgoBulkRequirementById" parameterType="Long" resultMap="CgoBulkRequirementResult">
+        <include refid="selectCgoBulkRequirementVo"/>
+        where id = #{id} and is_deleted = 0
+    </select>
+
+    <select id="selectAllValidCgoBulkRequirement" resultMap="CgoBulkRequirementResult">
+        <include refid="selectCgoBulkRequirementVo"/>
+        where is_deleted = 0
+        order by create_time desc
+    </select>
+        
+    <insert id="insertCgoBulkRequirement" parameterType="CgoBulkRequirement" useGeneratedKeys="true" keyProperty="id">
+        insert into cgo_bulk_requirement
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="requirementName != null and requirementName != ''">requirement_name,</if>
+            <if test="requirementPrice != null">requirement_price,</if>
+            <if test="isDeleted != null">is_deleted,</if>
+            create_time
+        </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="requirementName != null and requirementName != ''">#{requirementName},</if>
+            <if test="requirementPrice != null">#{requirementPrice},</if>
+            <if test="isDeleted != null">#{isDeleted},</if>
+            now()
+        </trim>
+    </insert>
+
+    <update id="updateCgoBulkRequirement" parameterType="CgoBulkRequirement">
+        update cgo_bulk_requirement
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="requirementName != null and requirementName != ''">requirement_name = #{requirementName},</if>
+            <if test="requirementPrice != null">requirement_price = #{requirementPrice},</if>
+            <if test="isDeleted != null">is_deleted = #{isDeleted},</if>
+            update_time = now()
+        </trim>
+        where id = #{id}
+    </update>
+
+    <delete id="deleteCgoBulkRequirementById" parameterType="Long">
+        update cgo_bulk_requirement set is_deleted = 1 where id = #{id}
+    </delete>
+
+    <delete id="deleteCgoBulkRequirementByIds" parameterType="String">
+        update cgo_bulk_requirement set is_deleted = 1 where id in 
+        <foreach item="id" collection="array" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </delete>
+</mapper>

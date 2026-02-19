@@ -1,0 +1,117 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.cargo.mapper.CgoEuropePostcodesMapper">
+
+    <resultMap type="CgoEuropePostcodes" id="CgoEuropePostcodesResult">
+        <result property="id"    column="id"    />
+        <result property="countryCode"    column="country_code"    />
+        <result property="postalCode"    column="postal_code"    />
+        <result property="city"    column="city"    />
+        <result property="latitude"    column="latitude"    />
+        <result property="longitude"    column="longitude"    />
+        <result property="isDeleted"    column="is_deleted"    />
+        <result property="createTime"    column="create_time"    />
+        <result property="updateTime"    column="update_time"    />
+    </resultMap>
+
+    <sql id="selectCgoEuropePostcodesVo">
+        select id, country_code, postal_code, city, latitude, longitude, is_deleted, create_time, update_time from cgo_europe_postcodes
+    </sql>
+
+    <select id="selectCgoEuropePostcodesList" parameterType="CgoEuropePostcodes" resultMap="CgoEuropePostcodesResult">
+        <include refid="selectCgoEuropePostcodesVo"/>
+        <where>
+            is_deleted = 0
+            <if test="countryCode != null  and countryCode != ''"> and country_code = #{countryCode}</if>
+            <if test="postalCode != null  and postalCode != ''"> and postal_code = #{postalCode}</if>
+            <if test="city != null  and city != ''"> and city like concat('%', #{city}, '%')</if>
+        </where>
+        order by create_time desc
+    </select>
+
+    <select id="selectCgoEuropePostcodesById" parameterType="Long" resultMap="CgoEuropePostcodesResult">
+        <include refid="selectCgoEuropePostcodesVo"/>
+        where id = #{id} and is_deleted = 0
+    </select>
+
+    <select id="selectCgoEuropePostcodesByPostalCodeAndCity" resultMap="CgoEuropePostcodesResult">
+        <include refid="selectCgoEuropePostcodesVo"/>
+        where postal_code = #{postalCode} and city like concat('%', #{city}, '%') and is_deleted = 0
+        limit 1
+    </select>
+
+    <select id="selectCgoEuropePostcodesByAddress" resultMap="CgoEuropePostcodesResult">
+        <include refid="selectCgoEuropePostcodesVo"/>
+        where (postal_code like concat('%', #{address}, '%') or city like concat('%', #{address}, '%')) and is_deleted = 0
+        limit 1
+    </select>
+
+    <select id="searchCitiesByAddress" parameterType="String" resultMap="CgoEuropePostcodesResult">
+        <include refid="selectCgoEuropePostcodesVo"/>
+        WHERE (
+        REPLACE(REPLACE(CONCAT(postal_code, ' ', city, ' ', country_code), '-', ''), ' ', '')
+        LIKE CONCAT('%', #{normalized}, '%')
+        )
+        AND is_deleted = 0
+        ORDER BY city, postal_code
+        LIMIT 100
+    </select>
+
+
+    <select id="selectCgoEuropePostcodesByPostalCodeAndCityAndCountry" resultMap="CgoEuropePostcodesResult">
+        <include refid="selectCgoEuropePostcodesVo"/>
+        where postal_code = #{postalCode} and city = #{city} and country_code = #{countryCode} and is_deleted = 0
+    </select>
+
+    <insert id="insertCgoEuropePostcodes" parameterType="CgoEuropePostcodes" useGeneratedKeys="true" keyProperty="id">
+        insert into cgo_europe_postcodes
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="countryCode != null">country_code,</if>
+            <if test="postalCode != null">postal_code,</if>
+            <if test="city != null">city,</if>
+            <if test="latitude != null">latitude,</if>
+            <if test="longitude != null">longitude,</if>
+            <if test="isDeleted != null">is_deleted,</if>
+            <if test="createTime != null">create_time,</if>
+            <if test="updateTime != null">update_time,</if>
+         </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="countryCode != null">#{countryCode},</if>
+            <if test="postalCode != null">#{postalCode},</if>
+            <if test="city != null">#{city},</if>
+            <if test="latitude != null">#{latitude},</if>
+            <if test="longitude != null">#{longitude},</if>
+            <if test="isDeleted != null">#{isDeleted},</if>
+            <if test="createTime != null">#{createTime},</if>
+            <if test="updateTime != null">#{updateTime},</if>
+         </trim>
+    </insert>
+
+    <update id="updateCgoEuropePostcodes" parameterType="CgoEuropePostcodes">
+        update cgo_europe_postcodes
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="countryCode != null">country_code = #{countryCode},</if>
+            <if test="postalCode != null">postal_code = #{postalCode},</if>
+            <if test="city != null">city = #{city},</if>
+            <if test="latitude != null">latitude = #{latitude},</if>
+            <if test="longitude != null">longitude = #{longitude},</if>
+            <if test="isDeleted != null">is_deleted = #{isDeleted},</if>
+            <if test="createTime != null">create_time = #{createTime},</if>
+            <if test="updateTime != null">update_time = #{updateTime},</if>
+        </trim>
+        where id = #{id}
+    </update>
+
+    <update id="deleteCgoEuropePostcodesById" parameterType="Long">
+        update cgo_europe_postcodes set is_deleted = 1 where id = #{id}
+    </update>
+
+    <update id="deleteCgoEuropePostcodesByIds" parameterType="String">
+        update cgo_europe_postcodes set is_deleted = 1 where id in
+        <foreach item="id" collection="array" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </update>
+</mapper>

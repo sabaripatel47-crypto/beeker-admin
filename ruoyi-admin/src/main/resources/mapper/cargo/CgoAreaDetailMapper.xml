@@ -1,0 +1,103 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.cargo.mapper.CgoAreaDetailMapper">
+    
+    <resultMap type="CgoAreaDetail" id="CgoAreaDetailResult">
+        <result property="id"    column="id"    />
+        <result property="level"    column="level"    />
+        <result property="code"    column="code"    />
+        <result property="name"    column="name"    />
+        <result property="parentCode"    column="parent_code"    />
+        <result property="postalCode"    column="postal_code"    />
+        <result property="isDeleted"    column="is_deleted"    />
+        <result property="createTime"    column="create_time"    />
+        <result property="updateTime"    column="update_time"    />
+    </resultMap>
+
+    <sql id="selectCgoAreaDetailVo">
+        select id, level, code, name, parent_code, postal_code, is_deleted, create_time, update_time from cgo_area_detail
+    </sql>
+
+    <select id="selectCgoAreaDetailList" parameterType="CgoAreaDetail" resultMap="CgoAreaDetailResult">
+        <include refid="selectCgoAreaDetailVo"/>
+        <where>  
+            is_deleted = '0'
+            <if test="level != null  and level != ''"> and level = #{level}</if>
+            <if test="code != null  and code != ''"> and code = #{code}</if>
+            <if test="name != null  and name != ''"> and name like concat('%', #{name}, '%')</if>
+            <if test="parentCode != null  and parentCode != ''"> and parent_code = #{parentCode}</if>
+            <if test="postalCode != null  and postalCode != ''"> and postal_code = #{postalCode}</if>
+        </where>
+        order by code
+    </select>
+    
+    <select id="selectCgoAreaDetailById" parameterType="Long" resultMap="CgoAreaDetailResult">
+        <include refid="selectCgoAreaDetailVo"/>
+        where id = #{id}
+    </select>
+
+    <select id="selectCgoAreaDetailByParentCode" parameterType="String" resultMap="CgoAreaDetailResult">
+        <include refid="selectCgoAreaDetailVo"/>
+        where parent_code = #{parentCode} and is_deleted = '0'
+        order by code
+    </select>
+
+    <select id="selectCgoAreaDetailByLevel" parameterType="String" resultMap="CgoAreaDetailResult">
+        <include refid="selectCgoAreaDetailVo"/>
+        where level = #{level} and is_deleted = '0'
+        order by code
+    </select>
+        
+    <insert id="insertCgoAreaDetail" parameterType="CgoAreaDetail" useGeneratedKeys="true" keyProperty="id">
+        insert into cgo_area_detail
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="level != null and level != ''">level,</if>
+            <if test="code != null and code != ''">code,</if>
+            <if test="name != null and name != ''">name,</if>
+            <if test="parentCode != null">parent_code,</if>
+            <if test="postalCode != null">postal_code,</if>
+            <if test="isDeleted != null">is_deleted,</if>
+            <if test="createTime != null">create_time,</if>
+            <if test="updateTime != null">update_time,</if>
+         </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="level != null and level != ''">#{level},</if>
+            <if test="code != null and code != ''">#{code},</if>
+            <if test="name != null and name != ''">#{name},</if>
+            <if test="parentCode != null">#{parentCode},</if>
+            <if test="postalCode != null">#{postalCode},</if>
+            <if test="isDeleted != null">#{isDeleted},</if>
+            <if test="createTime != null">#{createTime},</if>
+            <if test="updateTime != null">#{updateTime},</if>
+         </trim>
+    </insert>
+
+    <update id="updateCgoAreaDetail" parameterType="CgoAreaDetail">
+        update cgo_area_detail
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="level != null and level != ''">level = #{level},</if>
+            <if test="code != null and code != ''">code = #{code},</if>
+            <if test="name != null and name != ''">name = #{name},</if>
+            <if test="parentCode != null">parent_code = #{parentCode},</if>
+            <if test="postalCode != null">postal_code = #{postalCode},</if>
+            <if test="isDeleted != null">is_deleted = #{isDeleted},</if>
+            <if test="createTime != null">create_time = #{createTime},</if>
+            <if test="updateTime != null">update_time = #{updateTime},</if>
+        </trim>
+        where id = #{id}
+    </update>
+
+    <delete id="deleteCgoAreaDetailById" parameterType="Long">
+        update cgo_area_detail set is_deleted = '1' where id = #{id}
+    </delete>
+
+    <delete id="deleteCgoAreaDetailByIds" parameterType="Long">
+        update cgo_area_detail set is_deleted = '1' where id in
+        <foreach item="id" collection="array" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </delete>
+</mapper>
+

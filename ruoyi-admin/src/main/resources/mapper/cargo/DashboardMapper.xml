@@ -1,0 +1,189 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.cargo.mapper.DashboardMapper">
+
+    <!-- 获取本月散货订单总数 -->
+    <select id="getBulkOrderCountToday" resultType="int">
+        SELECT COUNT(*) 
+        FROM cgo_bulk_order_info
+        WHERE YEAR(create_time) = YEAR(CURDATE())
+        AND MONTH(create_time) = MONTH(CURDATE())
+        AND is_deleted = 0
+        <if test="companyName != null and companyName != ''">
+        AND customer_company like concat('%', #{companyName}, '%')
+        </if>
+    </select>
+
+    <!-- 获取上月散货订单总数 -->
+    <select id="getBulkOrderCountLastMonth" resultType="int">
+        SELECT COUNT(*) 
+        FROM cgo_bulk_order_info 
+        WHERE YEAR(create_time) = YEAR(DATE_SUB(CURDATE(), INTERVAL 1 MONTH))
+        AND MONTH(create_time) = MONTH(DATE_SUB(CURDATE(), INTERVAL 1 MONTH))
+        AND is_deleted = 0
+        <if test="companyName != null and companyName != ''">
+        AND customer_company like concat('%', #{companyName}, '%')
+        </if>
+    </select>
+
+    <!-- 获取散货订单各状态数量 -->
+    <select id="getBulkOrderStatusCounts" resultType="map">
+        SELECT 
+            bulk_order_status as status,
+            COUNT(*) as count
+        FROM cgo_bulk_order_info
+        WHERE YEAR(create_time) = YEAR(CURDATE())
+        AND MONTH(create_time) = MONTH(CURDATE())
+        AND is_deleted = 0
+        <if test="companyName != null and companyName != ''">
+        AND customer_company like concat('%', #{companyName}, '%')
+        </if>
+        GROUP BY bulk_order_status
+    </select>
+
+    <!-- 获取最新的散货订单 -->
+    <select id="getLatestBulkOrders" resultType="map">
+        SELECT 
+            boi.bulk_order_id as orderId,
+            boi.customer_name as customerName,
+            boi.customer_company as customerCompany,
+            boi.bulk_order_status as orderStatus,
+            boi.create_time as createTime,
+            bti.delivery_location as destination
+        FROM cgo_bulk_order_info boi
+        LEFT JOIN cgo_bulk_transport_info bti ON boi.bulk_order_id = bti.bulk_order_id
+        WHERE boi.is_deleted = 0
+        <if test="companyName != null and companyName != ''">
+        AND boi.customer_company like concat('%', #{companyName}, '%')
+        </if>
+        ORDER BY boi.create_time DESC 
+        LIMIT #{limit}
+    </select>
+
+    <!-- 获取本月集卡订单总数 -->
+    <select id="getTruckOrderCountToday" resultType="int">
+        SELECT COUNT(*) 
+        FROM cgo_truck_order_info
+        WHERE YEAR(create_time) = YEAR(CURDATE())
+        AND MONTH(create_time) = MONTH(CURDATE())
+        AND is_deleted = 0
+        <if test="companyName != null and companyName != ''">
+        AND customer_company like concat('%', #{companyName}, '%')
+        </if>
+    </select>
+
+    <!-- 获取上月集卡订单总数 -->
+    <select id="getTruckOrderCountLastMonth" resultType="int">
+        SELECT COUNT(*) 
+        FROM cgo_truck_order_info 
+        WHERE YEAR(create_time) = YEAR(DATE_SUB(CURDATE(), INTERVAL 1 MONTH))
+        AND MONTH(create_time) = MONTH(DATE_SUB(CURDATE(), INTERVAL 1 MONTH))
+        AND is_deleted = 0
+        <if test="companyName != null and companyName != ''">
+        AND customer_company like concat('%', #{companyName}, '%')
+        </if>
+    </select>
+
+    <!-- 获取集卡订单各状态数量 -->
+    <select id="getTruckOrderStatusCounts" resultType="map">
+        SELECT 
+            truck_order_status as status,
+            COUNT(*) as count
+        FROM cgo_truck_order_info
+        WHERE YEAR(create_time) = YEAR(CURDATE())
+        AND MONTH(create_time) = MONTH(CURDATE())
+        AND is_deleted = 0
+        <if test="companyName != null and companyName != ''">
+        AND customer_company like concat('%', #{companyName}, '%')
+        </if>
+        GROUP BY truck_order_status
+    </select>
+
+    <!-- 获取最新的集卡订单 -->
+    <select id="getLatestTruckOrders" resultType="map">
+        SELECT 
+            toi.truck_order_id as orderId,
+            toi.customer_name as customerName,
+            toi.customer_company as customerCompany,
+            toi.truck_order_status as orderStatus,
+            toi.create_time as createTime,
+            trd.delivery_location as destination
+        FROM cgo_truck_order_info toi
+        LEFT JOIN cgo_truck_route_detail trd ON toi.truck_order_id = trd.truck_order_id
+        WHERE toi.is_deleted = 0
+        <if test="companyName != null and companyName != ''">
+        AND toi.customer_company like concat('%', #{companyName}, '%')
+        </if>
+        ORDER BY toi.create_time DESC 
+        LIMIT #{limit}
+    </select>
+
+    <!-- 获取指定月份的散货订单数量 -->
+    <select id="getBulkOrderCountByMonth" resultType="int">
+        SELECT COUNT(*) 
+        FROM cgo_bulk_order_info 
+        WHERE YEAR(create_time) = #{year}
+        AND MONTH(create_time) = #{month}
+        AND is_deleted = 0
+        <if test="companyName != null and companyName != ''">
+        AND customer_company like concat('%', #{companyName}, '%')
+        </if>
+    </select>
+
+    <!-- 获取指定月份的集卡订单数量 -->
+    <select id="getTruckOrderCountByMonth" resultType="int">
+        SELECT COUNT(*) 
+        FROM cgo_truck_order_info 
+        WHERE YEAR(create_time) = #{year}
+        AND MONTH(create_time) = #{month}
+        AND is_deleted = 0
+        <if test="companyName != null and companyName != ''">
+        AND customer_company like concat('%', #{companyName}, '%')
+        </if>
+    </select>
+
+    <!-- 根据订单号模糊查询集卡订单 -->
+    <select id="searchTruckOrdersByNumber" resultType="map">
+        SELECT 
+            truck_order_id as orderNumber
+        FROM cgo_truck_order_info 
+        WHERE is_deleted = 0
+        AND truck_order_id LIKE CONCAT('%', #{orderNumber}, '%')
+        <if test="companyName != null and companyName != ''">
+        AND customer_company like concat('%', #{companyName}, '%')
+        </if>
+        ORDER BY create_time DESC
+        LIMIT 20
+    </select>
+
+    <!-- 根据订单号模糊查询散货订单 -->
+    <select id="searchBulkOrdersByNumber" resultType="map">
+        SELECT 
+            bulk_order_id as orderNumber
+        FROM cgo_bulk_order_info 
+        WHERE is_deleted = 0
+        AND bulk_order_id LIKE CONCAT('%', #{orderNumber}, '%')
+        <if test="companyName != null and companyName != ''">
+        AND customer_company like concat('%', #{companyName}, '%')
+        </if>
+        ORDER BY create_time DESC
+        LIMIT 20
+    </select>
+
+    <!-- 根据订单号模糊查询项目订单 -->
+    <select id="searchProjectOrdersByNumber" resultType="map">
+        SELECT 
+            project_order_no as orderNumber
+        FROM cgo_project_order_info 
+        WHERE is_deleted = 0
+        AND project_order_no LIKE CONCAT('%', #{orderNumber}, '%')
+        <if test="companyName != null and companyName != ''">
+        AND customer_company like concat('%', #{companyName}, '%')
+        </if>
+        ORDER BY create_time DESC
+        LIMIT 20
+    </select>
+
+</mapper>

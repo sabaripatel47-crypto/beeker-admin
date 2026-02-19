@@ -1,0 +1,99 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.cargo.mapper.CgoBulkCarTypeCoefficientMapper">
+    
+    <resultMap type="CgoBulkCarTypeCoefficient" id="CgoBulkCarTypeCoefficientResult">
+        <result property="id"    column="id"    />
+        <result property="carType"    column="car_type"    />
+        <result property="basePrice"    column="base_price"    />
+        <result property="weightThreshold"    column="weight_threshold"    />
+        <result property="loadingmeterThreshold"    column="loadingmeter_threshold"    />
+        <result property="firstDistanceRange"    column="first_distance_range"    />
+        <result property="secondDistanceRange"    column="second_distance_range"    />
+        <result property="thirdDistanceRange"    column="third_distance_range"    />
+        <result property="isDeleted"    column="is_deleted"    />
+        <result property="createTime"    column="create_time"    />
+        <result property="updateTime"    column="update_time"    />
+    </resultMap>
+
+    <sql id="selectCgoBulkCarTypeCoefficientVo">
+        select id, car_type, base_price, weight_threshold, loadingmeter_threshold, 
+               first_distance_range, second_distance_range, third_distance_range, is_deleted, create_time, update_time
+        from cgo_bulk_car_type_coefficient
+    </sql>
+
+    <select id="selectCgoBulkCarTypeCoefficientList" parameterType="CgoBulkCarTypeCoefficient" resultMap="CgoBulkCarTypeCoefficientResult">
+        <include refid="selectCgoBulkCarTypeCoefficientVo"/>
+        <where>
+            is_deleted = 0
+        </where>
+        order by create_time desc
+    </select>
+    
+    <select id="selectCgoBulkCarTypeCoefficientById" parameterType="Long" resultMap="CgoBulkCarTypeCoefficientResult">
+        <include refid="selectCgoBulkCarTypeCoefficientVo"/>
+        where id = #{id} and is_deleted = 0
+    </select>
+
+    <select id="selectAllValidCgoBulkCarTypeCoefficient" resultMap="CgoBulkCarTypeCoefficientResult">
+        <include refid="selectCgoBulkCarTypeCoefficientVo"/>
+        where is_deleted = 0
+        order by weight_threshold asc, loadingmeter_threshold asc
+    </select>
+        
+    <insert id="insertCgoBulkCarTypeCoefficient" parameterType="CgoBulkCarTypeCoefficient" useGeneratedKeys="true" keyProperty="id">
+        insert into cgo_bulk_car_type_coefficient
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="carType != null">car_type,</if>
+            <if test="basePrice != null">base_price,</if>
+            <if test="weightThreshold != null">weight_threshold,</if>
+            <if test="loadingmeterThreshold != null">loadingmeter_threshold,</if>
+            <if test="firstDistanceRange != null">first_distance_range,</if>
+            <if test="secondDistanceRange != null">second_distance_range,</if>
+            <if test="thirdDistanceRange != null">third_distance_range,</if>
+            <if test="isDeleted != null">is_deleted,</if>
+            create_time
+        </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="carType != null">#{carType},</if>
+            <if test="basePrice != null">#{basePrice},</if>
+            <if test="weightThreshold != null">#{weightThreshold},</if>
+            <if test="loadingmeterThreshold != null">#{loadingmeterThreshold},</if>
+            <if test="firstDistanceRange != null">#{firstDistanceRange},</if>
+            <if test="secondDistanceRange != null">#{secondDistanceRange},</if>
+            <if test="thirdDistanceRange != null">#{thirdDistanceRange},</if>
+            <if test="isDeleted != null">#{isDeleted},</if>
+            now()
+        </trim>
+    </insert>
+
+    <update id="updateCgoBulkCarTypeCoefficient" parameterType="CgoBulkCarTypeCoefficient">
+        update cgo_bulk_car_type_coefficient
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="carType != null">car_type = #{carType},</if>
+            <if test="basePrice != null">base_price = #{basePrice},</if>
+            <if test="weightThreshold != null">weight_threshold = #{weightThreshold},</if>
+            <if test="loadingmeterThreshold != null">loadingmeter_threshold = #{loadingmeterThreshold},</if>
+            <if test="firstDistanceRange != null">first_distance_range = #{firstDistanceRange},</if>
+            <if test="secondDistanceRange != null">second_distance_range = #{secondDistanceRange},</if>
+            <if test="thirdDistanceRange != null">third_distance_range = #{thirdDistanceRange},</if>
+            <if test="isDeleted != null">is_deleted = #{isDeleted},</if>
+            update_time = now()
+        </trim>
+        where id = #{id}
+    </update>
+
+    <delete id="deleteCgoBulkCarTypeCoefficientById" parameterType="Long">
+        update cgo_bulk_car_type_coefficient set is_deleted = 1 where id = #{id}
+    </delete>
+
+    <delete id="deleteCgoBulkCarTypeCoefficientByIds" parameterType="String">
+        update cgo_bulk_car_type_coefficient set is_deleted = 1 where id in 
+        <foreach item="id" collection="array" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </delete>
+</mapper>
+

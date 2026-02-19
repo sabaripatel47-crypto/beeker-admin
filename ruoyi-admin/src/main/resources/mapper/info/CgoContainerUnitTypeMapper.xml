@@ -1,0 +1,76 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.cargo.mapper.CgoContainerUnitTypeMapper">
+    
+    <resultMap type="CgoContainerUnitType" id="CgoContainerUnitTypeResult">
+        <result property="id"    column="id"    />
+        <result property="containerCode"    column="container_code"    />
+        <result property="containerName"    column="container_name"    />
+        <result property="createTime"    column="create_time"    />
+        <result property="updateTime"    column="update_time"    />
+        <result property="isDeleted"    column="is_deleted"    />
+    </resultMap>
+
+    <sql id="selectCgoContainerUnitTypeVo">
+        select id, container_code, container_name, create_time, update_time from cgo_container_unit_type
+    </sql>
+
+    <select id="selectCgoContainerUnitTypeList" parameterType="CgoContainerUnitType" resultMap="CgoContainerUnitTypeResult">
+        <include refid="selectCgoContainerUnitTypeVo"/>
+        <where>
+            is_deleted = 0
+            <if test="containerCode != null  and containerCode != ''"> and container_code = #{containerCode}</if>
+            <if test="containerName != null  and containerName != ''"> and container_name like concat('%', #{containerName}, '%')</if>
+        </where>
+    </select>
+    
+    <select id="selectCgoContainerUnitTypeById" parameterType="Long" resultMap="CgoContainerUnitTypeResult">
+        <include refid="selectCgoContainerUnitTypeVo"/>
+        <where>
+            id = #{id} and is_deleted = 0
+        </where>
+    </select>
+
+    <insert id="insertCgoContainerUnitType" parameterType="CgoContainerUnitType" useGeneratedKeys="true" keyProperty="id">
+        insert into cgo_container_unit_type
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="containerCode != null and containerCode != ''">container_code,</if>
+            <if test="containerName != null">container_name,</if>
+            <if test="createTime != null">create_time,</if>
+            <if test="updateTime != null">update_time,</if>
+            <if test="isDeleted != null">is_deleted,</if>
+         </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="containerCode != null and containerCode != ''">#{containerCode},</if>
+            <if test="containerName != null">#{containerName},</if>
+            <if test="createTime != null">#{createTime},</if>
+            <if test="updateTime != null">#{updateTime},</if>
+            <if test="isDeleted != null">#{isDeleted},</if>
+         </trim>
+    </insert>
+
+    <update id="updateCgoContainerUnitType" parameterType="CgoContainerUnitType">
+        update cgo_container_unit_type
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="containerCode != null and containerCode != ''">container_code = #{containerCode},</if>
+            <if test="containerName != null">container_name = #{containerName},</if>
+            <if test="createTime != null">create_time = #{createTime},</if>
+            <if test="updateTime != null">update_time = #{updateTime},</if>
+            <if test="isDeleted != null">is_deleted = #{isDeleted},</if>
+        </trim>
+        where id = #{id}
+    </update>
+
+    <update id="deleteCgoContainerUnitTypeById" parameterType="Long">
+        update cgo_container_unit_type set is_deleted = 1 where id = #{id}
+    </update>
+
+    <update id="deleteCgoContainerUnitTypeByIds" parameterType="String">
+        update cgo_container_unit_type set is_deleted = 1 where id in
+        <foreach item="id" collection="array" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </update>
+</mapper>

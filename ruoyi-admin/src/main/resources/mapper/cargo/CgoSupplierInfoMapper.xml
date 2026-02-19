@@ -1,0 +1,222 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.cargo.mapper.CgoSupplierInfoMapper">
+    
+    <resultMap type="CgoSupplierInfo" id="CgoSupplierInfoResult">
+        <result property="id"    column="id"    />
+        <result property="header"    column="header"    />
+        <result property="supplierName"    column="supplier_name"    />
+        <result property="contactEmail"    column="contact_email"    />
+        <result property="supplierPhone"    column="supplier_phone"    />
+        <result property="financeEmail"    column="finance_email"    />
+        <result property="paymentDays"    column="payment_days"    />
+        <result property="creditLine"    column="credit_line"    />
+        <result property="perferedRouteStart"    column="perfered_route_start"    />
+        <result property="perferedRouteEnd"    column="perfered_route_end"    />
+        <result property="fixedPrice"    column="fixed_price"    />
+        <result property="supplierRating"    column="supplier_rating"    />
+        <result property="cooperationTime"    column="cooperation_time"    />
+        <result property="isApi"    column="is_api"    />
+        <result property="isPass"    column="is_pass"    />
+        <result property="isDeleted"    column="is_deleted"    />
+        <result property="operatorId"    column="operator_id"    />
+        <result property="createTime"    column="create_time"    />
+        <result property="updateTime"    column="update_time"    />
+    </resultMap>
+
+    <resultMap type="CgoSupplierInfo" id="CgoSupplierInfoWithRelationsResult" extends="CgoSupplierInfoResult">
+        <collection property="serviceTypes" ofType="CgoSupplierServiceTypeInfo">
+            <result property="id" column="service_type_id"/>
+            <result property="supplierId" column="service_type_supplier_id"/>
+            <result property="supplierServiceType" column="supplier_service_type"/>
+            <result property="isDeleted" column="service_type_is_deleted"/>
+            <result property="createTime" column="service_type_create_time"/>
+            <result property="updateTime" column="service_type_update_time"/>
+        </collection>
+        <collection property="serviceAreas" ofType="CgoSupplierAreaInfo">
+            <result property="id" column="service_area_id"/>
+            <result property="supplierId" column="service_area_supplier_id"/>
+            <result property="supplierArea" column="supplier_area"/>
+            <result property="isDeleted" column="service_area_is_deleted"/>
+            <result property="createTime" column="service_area_create_time"/>
+            <result property="updateTime" column="service_area_update_time"/>
+        </collection>
+    </resultMap>
+
+    <sql id="selectCgoSupplierInfoVo">
+        select id, header, supplier_name, contact_email, supplier_phone, finance_email, payment_days, credit_line, perfered_route_start, perfered_route_end, fixed_price, supplier_rating,cooperation_time, is_api, is_pass, operator_id, is_deleted, create_time, update_time from cgo_supplier_info
+    </sql>
+
+    <select id="selectCgoSupplierInfoList" parameterType="CgoSupplierInfo" resultMap="CgoSupplierInfoResult">
+        <include refid="selectCgoSupplierInfoVo"/>
+        <where>
+            is_deleted = 0
+            <if test="supplierName != null  and supplierName != ''"> and supplier_name like concat('%', #{supplierName}, '%')</if>
+            <if test="contactEmail != null  and contactEmail != ''"> and contact_email = #{contactEmail}</if>
+            <if test="supplierPhone != null  and supplierPhone != ''"> and supplier_phone = #{supplierPhone}</if>
+            <if test="financeEmail != null  and financeEmail != ''"> and finance_email = #{financeEmail}</if>
+            <if test="paymentDays != null  and paymentDays != ''"> and payment_days = #{paymentDays}</if>
+            <if test="creditLine != null "> and credit_line = #{creditLine}</if>
+            <if test="perferedRouteStart != null  and perferedRouteStart != ''"> and perfered_route_start = #{perferedRouteStart}</if>
+            <if test="perferedRouteEnd != null  and perferedRouteEnd != ''"> and perfered_route_end = #{perferedRouteEnd}</if>
+            <if test="fixedPrice != null "> and fixed_price = #{fixedPrice}</if>
+            <if test="supplierRating != null  and supplierRating != ''"> and supplier_rating = #{supplierRating}</if>
+             <if test="cooperationTime != null "> and cooperation_time = #{cooperationTime}</if>
+            <if test="isApi != null "> and is_api = #{isApi}</if>
+            <if test="isPass != null "> and is_pass = #{isPass}</if>
+            <if test="operatorId != null "> and operator_id = #{operatorId}</if>
+        </where>
+    </select>
+    
+    <select id="selectCgoSupplierInfoById" parameterType="Long" resultMap="CgoSupplierInfoResult">
+        <include refid="selectCgoSupplierInfoVo"/>
+        where id = #{id} and is_deleted = 0
+    </select>
+
+    <select id="selectCgoSupplierInfoListWithRelations" parameterType="CgoSupplierInfo" resultMap="CgoSupplierInfoResult">
+        <include refid="selectCgoSupplierInfoVo"/>
+        <where>
+            is_deleted = 0
+            <if test="supplierName != null  and supplierName != ''"> and supplier_name like concat('%', #{supplierName}, '%')</if>
+            <if test="contactEmail != null  and contactEmail != ''"> and contact_email = #{contactEmail}</if>
+            <if test="supplierPhone != null  and supplierPhone != ''"> and supplier_phone = #{supplierPhone}</if>
+            <if test="financeEmail != null  and financeEmail != ''"> and finance_email = #{financeEmail}</if>
+            <if test="paymentDays != null  and paymentDays != ''"> and payment_days = #{paymentDays}</if>
+            <if test="creditLine != null "> and credit_line = #{creditLine}</if>
+            <if test="perferedRouteStart != null  and perferedRouteStart != ''"> and perfered_route_start = #{perferedRouteStart}</if>
+            <if test="perferedRouteEnd != null  and perferedRouteEnd != ''"> and perfered_route_end = #{perferedRouteEnd}</if>
+            <if test="fixedPrice != null "> and fixed_price = #{fixedPrice}</if>
+            <if test="supplierRating != null  and supplierRating != ''"> and supplier_rating = #{supplierRating}</if>
+             <if test="cooperationTime != null "> and cooperation_time = #{cooperationTime}</if>
+            <if test="isApi != null "> and is_api = #{isApi}</if>
+            <if test="isPass != null "> and is_pass = #{isPass}</if>
+            <if test="operatorId != null "> and operator_id = #{operatorId}</if>
+        </where>
+        order by id
+    </select>
+        
+    <insert id="insertCgoSupplierInfo" parameterType="CgoSupplierInfo" useGeneratedKeys="true" keyProperty="id">
+        insert into cgo_supplier_info
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="header != null and header != ''">header,</if>
+            <if test="supplierName != null and supplierName != ''">supplier_name,</if>
+            <if test="contactEmail != null and contactEmail != ''">contact_email,</if>
+            <if test="supplierPhone != null and supplierPhone != ''">supplier_phone,</if>
+            <if test="financeEmail != null and financeEmail != ''">finance_email,</if>
+            <if test="paymentDays != null and paymentDays != ''">payment_days,</if>
+            <if test="creditLine != null">credit_line,</if>
+            <if test="perferedRouteStart != null and perferedRouteStart != ''">perfered_route_start,</if>
+            <if test="perferedRouteEnd != null and perferedRouteEnd != ''">perfered_route_end,</if>
+            <if test="fixedPrice != null">fixed_price,</if>
+            <if test="supplierRating != null and supplierRating != ''">supplier_rating,</if>
+            <if test="cooperationTime != null">cooperation_time,</if>
+            <if test="isApi != null">is_api,</if>
+            <if test="isPass != null">is_pass,</if>
+            <if test="operatorId != null">operator_id,</if>
+            <if test="isDeleted != null">is_deleted,</if>
+            <if test="createTime != null">create_time,</if>
+            <if test="updateTime != null">update_time,</if>
+         </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="header != null and header != ''">#{header},</if>
+            <if test="supplierName != null and supplierName != ''">#{supplierName},</if>
+            <if test="contactEmail != null and contactEmail != ''">#{contactEmail},</if>
+            <if test="supplierPhone != null and supplierPhone != ''">#{supplierPhone},</if>
+            <if test="financeEmail != null and financeEmail != ''">#{financeEmail},</if>
+            <if test="paymentDays != null and paymentDays != ''">#{paymentDays},</if>
+            <if test="creditLine != null">#{creditLine},</if>
+            <if test="perferedRouteStart != null and perferedRouteStart != ''">#{perferedRouteStart},</if>
+            <if test="perferedRouteEnd != null and perferedRouteEnd != ''">#{perferedRouteEnd},</if>
+            <if test="fixedPrice != null">#{fixedPrice},</if>
+            <if test="supplierRating != null and supplierRating != ''">#{supplierRating},</if>
+            <if test="cooperationTime != null">#{cooperationTime},</if>
+            <if test="isApi != null">#{isApi},</if>
+            <if test="isPass != null">#{isPass},</if>
+            <if test="operatorId != null">#{operatorId},</if>
+            <if test="isDeleted != null">#{isDeleted},</if>
+            <if test="createTime != null">#{createTime},</if>
+            <if test="updateTime != null">#{updateTime},</if>
+         </trim>
+    </insert>
+
+    <update id="updateCgoSupplierInfo" parameterType="CgoSupplierInfo">
+        update cgo_supplier_info
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="header != null and header != ''">header = #{header},</if>
+            <if test="supplierName != null and supplierName != ''">supplier_name = #{supplierName},</if>
+            <if test="contactEmail != null and contactEmail != ''">contact_email = #{contactEmail},</if>
+            <if test="supplierPhone != null and supplierPhone != ''">supplier_phone = #{supplierPhone},</if>
+            <if test="financeEmail != null and financeEmail != ''">finance_email = #{financeEmail},</if>
+            <if test="paymentDays != null and paymentDays != ''">payment_days = #{paymentDays},</if>
+            <if test="creditLine != null">credit_line = #{creditLine},</if>
+            <if test="perferedRouteStart != null and perferedRouteStart != ''">perfered_route_start = #{perferedRouteStart},</if>
+            <if test="perferedRouteEnd != null and perferedRouteEnd != ''">perfered_route_end = #{perferedRouteEnd},</if>
+            <if test="fixedPrice != null">fixed_price = #{fixedPrice},</if>
+            <if test="supplierRating != null and supplierRating != ''">supplier_rating = #{supplierRating},</if>
+            <if test="cooperationTime != null">cooperation_time = #{cooperationTime},</if>
+            <if test="isApi != null">is_api = #{isApi},</if>
+            <if test="isPass != null">is_pass = #{isPass},</if>
+            <if test="isDeleted != null">is_deleted = #{isDeleted},</if>
+            <if test="operatorId != null">operator_id = #{operatorId},</if>
+            <if test="updateTime != null">update_time = #{updateTime},</if>
+        </trim>
+        where id = #{id}
+    </update>
+
+    <delete id="deleteCgoSupplierInfoById" parameterType="Long">
+        update cgo_supplier_info set is_deleted = '1' where id = #{id}
+    </delete>
+
+    <delete id="deleteCgoSupplierInfoByIds" parameterType="String">
+        update cgo_supplier_info set is_deleted = '1' where id in
+        <foreach item="id" collection="array" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </delete>
+
+    <!-- 模糊搜索供应商 -->
+    <select id="searchSuppliersByKeyword" parameterType="String" resultMap="CgoSupplierInfoResult">
+        <include refid="selectCgoSupplierInfoVo"/>
+        where is_deleted = 0
+        <if test="keyword != null and keyword != ''">
+            and (
+                supplier_name like concat('%', #{keyword}, '%')
+                or contact_email like concat('%', #{keyword}, '%')
+                or supplier_rating like concat('%', #{keyword}, '%')
+            )
+        </if>
+        order by create_time desc
+    </select>
+
+    <!-- 根据服务地区和服务类型查询供应商 -->
+    <select id="selectSuppliersByServiceAreasAndTypes" resultMap="CgoSupplierInfoResult">
+        select s.id, s.header, s.supplier_name, s.contact_email, s.supplier_phone, s.finance_email, s.payment_days, s.credit_line, s.perfered_route_start, s.perfered_route_end, s.fixed_price, s.supplier_rating, s.cooperation_time, s.is_api, s.is_pass, s.operator_id, s.is_deleted, s.create_time, s.update_time
+        from cgo_supplier_info s
+        where s.is_deleted = 0
+        <if test="serviceAreas != null and serviceAreas.size() > 0">
+            and exists (
+                select 1 from cgo_supplier_area_info sa
+                where sa.supplier_id = s.id
+                and sa.is_deleted = 0
+                and sa.supplier_area in
+                <foreach collection="serviceAreas" item="area" open="(" separator="," close=")">
+                    #{area}
+                </foreach>
+            )
+        </if>
+        <if test="serviceTypes != null and serviceTypes.size() > 0">
+            and exists (
+                select 1 from cgo_supplier_service_type_info st
+                where st.supplier_id = s.id
+                and st.is_deleted = 0
+                and st.supplier_service_type in
+                <foreach collection="serviceTypes" item="type" open="(" separator="," close=")">
+                    #{type}
+                </foreach>
+            )
+        </if>
+        order by s.create_time desc
+    </select>
+</mapper>

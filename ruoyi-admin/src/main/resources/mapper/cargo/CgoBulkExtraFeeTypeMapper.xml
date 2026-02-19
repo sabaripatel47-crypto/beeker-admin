@@ -1,0 +1,69 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.cargo.mapper.CgoBulkExtraFeeTypeMapper">
+    
+    <resultMap type="CgoBulkExtraFeeType" id="CgoBulkExtraFeeTypeResult">
+        <result property="id"    column="id"    />
+        <result property="extraFeeName"    column="extra_fee_name"    />
+        <result property="createTime"    column="create_time"    />
+        <result property="updateTime"    column="update_time"    />
+        <result property="isDeleted"    column="is_deleted"    />
+    </resultMap>
+
+    <sql id="selectCgoBulkExtraFeeTypeVo">
+        select id, extra_fee_name, create_time, update_time, is_deleted from cgo_bulk_extra_fee_type
+    </sql>
+
+    <select id="selectCgoBulkExtraFeeTypeList" parameterType="CgoBulkExtraFeeType" resultMap="CgoBulkExtraFeeTypeResult">
+        <include refid="selectCgoBulkExtraFeeTypeVo"/>
+        <where>  
+            <if test="extraFeeName != null  and extraFeeName != ''"> and extra_fee_name like concat('%', #{extraFeeName}, '%')</if>
+            and is_deleted = 0
+        </where>
+    </select>
+    
+    <select id="selectCgoBulkExtraFeeTypeById" parameterType="Long" resultMap="CgoBulkExtraFeeTypeResult">
+        <include refid="selectCgoBulkExtraFeeTypeVo"/>
+        where id = #{id} and is_deleted = 0
+    </select>
+        
+    <insert id="insertCgoBulkExtraFeeType" parameterType="CgoBulkExtraFeeType" useGeneratedKeys="true" keyProperty="id">
+        insert into cgo_bulk_extra_fee_type
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="extraFeeName != null and extraFeeName != ''">extra_fee_name,</if>
+            <if test="createTime != null">create_time,</if>
+            <if test="updateTime != null">update_time,</if>
+            <if test="isDeleted != null">is_deleted,</if>
+         </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="extraFeeName != null and extraFeeName != ''">#{extraFeeName},</if>
+            <if test="createTime != null">#{createTime},</if>
+            <if test="updateTime != null">#{updateTime},</if>
+            <if test="isDeleted != null">#{isDeleted},</if>
+         </trim>
+    </insert>
+
+    <update id="updateCgoBulkExtraFeeType" parameterType="CgoBulkExtraFeeType">
+        update cgo_bulk_extra_fee_type
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="extraFeeName != null and extraFeeName != ''">extra_fee_name = #{extraFeeName},</if>
+            <if test="createTime != null">create_time = #{createTime},</if>
+            <if test="updateTime != null">update_time = #{updateTime},</if>
+            <if test="isDeleted != null">is_deleted = #{isDeleted},</if>
+        </trim>
+        where id = #{id}
+    </update>
+
+    <delete id="deleteCgoBulkExtraFeeTypeById" parameterType="Long">
+        update cgo_bulk_extra_fee_type set is_deleted = 1 where id = #{id}
+    </delete>
+
+    <delete id="deleteCgoBulkExtraFeeTypeByIds" parameterType="String">
+        update cgo_bulk_extra_fee_type set is_deleted = 1 where id in 
+        <foreach item="id" collection="array" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </delete>
+</mapper>

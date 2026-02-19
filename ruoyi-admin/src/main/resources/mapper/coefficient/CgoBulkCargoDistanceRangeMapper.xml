@@ -1,0 +1,83 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.cargo.mapper.CgoBulkCargoDistanceRangeMapper">
+    
+    <resultMap type="CgoBulkCargoDistanceRange" id="CgoBulkCargoDistanceRangeResult">
+        <result property="id"    column="id"    />
+        <result property="intervalValueFirst"    column="interval_value_first"    />
+        <result property="intervalValueSecond"    column="interval_value_second"    />
+        <result property="startPrice"    column="start_price"    />
+        <result property="isDeleted"    column="is_deleted"    />
+        <result property="createTime"    column="create_time"    />
+        <result property="updateTime"    column="update_time"    />
+    </resultMap>
+
+    <sql id="selectCgoBulkCargoDistanceRangeVo">
+        select id, interval_value_first, interval_value_second, start_price, is_deleted, create_time, update_time
+        from cgo_bulk_cargo_distance_range
+    </sql>
+
+    <select id="selectCgoBulkCargoDistanceRangeList" parameterType="CgoBulkCargoDistanceRange" resultMap="CgoBulkCargoDistanceRangeResult">
+        <include refid="selectCgoBulkCargoDistanceRangeVo"/>
+        <where>
+            is_deleted = 0
+        </where>
+        order by create_time desc
+    </select>
+    
+    <select id="selectCgoBulkCargoDistanceRangeById" parameterType="Long" resultMap="CgoBulkCargoDistanceRangeResult">
+        <include refid="selectCgoBulkCargoDistanceRangeVo"/>
+        where id = #{id} and is_deleted = 0
+    </select>
+
+    <select id="selectFirstValidCgoBulkCargoDistanceRange" resultMap="CgoBulkCargoDistanceRangeResult">
+        <include refid="selectCgoBulkCargoDistanceRangeVo"/>
+        where is_deleted = 0
+        order by id asc
+        limit 1
+    </select>
+        
+    <insert id="insertCgoBulkCargoDistanceRange" parameterType="CgoBulkCargoDistanceRange" useGeneratedKeys="true" keyProperty="id">
+        insert into cgo_bulk_cargo_distance_range
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="intervalValueFirst != null">interval_value_first,</if>
+            <if test="intervalValueSecond != null">interval_value_second,</if>
+            <if test="startPrice != null">start_price,</if>
+            <if test="isDeleted != null">is_deleted,</if>
+            create_time
+        </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="intervalValueFirst != null">#{intervalValueFirst},</if>
+            <if test="intervalValueSecond != null">#{intervalValueSecond},</if>
+            <if test="startPrice != null">#{startPrice},</if>
+            <if test="isDeleted != null">#{isDeleted},</if>
+            now()
+        </trim>
+    </insert>
+
+    <update id="updateCgoBulkCargoDistanceRange" parameterType="CgoBulkCargoDistanceRange">
+        update cgo_bulk_cargo_distance_range
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="intervalValueFirst != null">interval_value_first = #{intervalValueFirst},</if>
+            <if test="intervalValueSecond != null">interval_value_second = #{intervalValueSecond},</if>
+            <if test="startPrice != null">start_price = #{startPrice},</if>
+            <if test="isDeleted != null">is_deleted = #{isDeleted},</if>
+            update_time = now()
+        </trim>
+        where id = #{id}
+    </update>
+
+    <delete id="deleteCgoBulkCargoDistanceRangeById" parameterType="Long">
+        update cgo_bulk_cargo_distance_range set is_deleted = 1 where id = #{id}
+    </delete>
+
+    <delete id="deleteCgoBulkCargoDistanceRangeByIds" parameterType="String">
+        update cgo_bulk_cargo_distance_range set is_deleted = 1 where id in 
+        <foreach item="id" collection="array" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </delete>
+</mapper>
+
