@@ -85,17 +85,41 @@ public class SysLoginController
         
         // 根据用户信息判断用户类型
         SysUser sysUser = sysUserMapper.selectUserByUserName(username);
-        if (sysUser != null && sysUser.getRoles().get(0).getRoleId() != null && sysUser.getRoles().get(0).getRoleId() == 100L) {
-            CgoCompanyUserInfo userInfo = cgoCompanyUserInfoMapper.selectCgoCompanyUserInfoByEmail(sysUser.getUserName());
-            data.put("userType", "company");
-            data.put("customerId", userInfo.getId().toString());
-        } else if (sysUser != null && sysUser.getRoles().get(0).getRoleId() != null && sysUser.getRoles().get(0).getRoleId() == 2L || sysUser.getRoles().get(0).getRoleId() == 1L){
-            data.put("userType", "admin");
-        } else if (sysUser != null && sysUser.getRoles().get(0).getRoleId() != null && sysUser.getRoles().get(0).getRoleId() == 3L) {
-            data.put("userType", "finance");
+        String userType = "personal";
+        Long roleId = null;
+        if (sysUser != null && sysUser.getRoles() != null && !sysUser.getRoles().isEmpty() && sysUser.getRoles().get(0) != null)
+        {
+            roleId = sysUser.getRoles().get(0).getRoleId();
         }
 
-        data.put("userId", sysUser.getUserId().toString());
+        // 优先级：admin > finance > company > personal
+        if (roleId != null && (roleId == 1L || roleId == 2L))
+        {
+            userType = "admin";
+        }
+        else if (roleId != null && roleId == 3L)
+        {
+            userType = "finance";
+        }
+        else if (roleId != null && roleId == 100L)
+        {
+            userType = "company";
+            CgoCompanyUserInfo userInfo = cgoCompanyUserInfoMapper.selectCgoCompanyUserInfoByEmail(sysUser.getUserName());
+            if (userInfo != null && userInfo.getId() != null)
+            {
+                data.put("customerId", userInfo.getId().toString());
+            }
+        }
+        else if (roleId != null && roleId == 101L)
+        {
+            userType = "personal";
+        }
+        data.put("userType", userType);
+
+        if (sysUser != null && sysUser.getUserId() != null)
+        {
+            data.put("userId", sysUser.getUserId().toString());
+        }
 
         ajax.put("data", data);
 

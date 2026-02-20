@@ -759,14 +759,26 @@ public class CgoCompanyUserInfoServiceImpl implements ICgoCompanyUserInfoService
     public CompanyPersonalCenter getPersonalCenterInfo()
     {
         try {
-            Long roleId = SecurityUtils.getLoginUser().getUser().getRoles().get(0).getRoleId();
+            Long roleId = null;
+            if (SecurityUtils.getLoginUser() != null
+                && SecurityUtils.getLoginUser().getUser() != null
+                && SecurityUtils.getLoginUser().getUser().getRoles() != null
+                && !SecurityUtils.getLoginUser().getUser().getRoles().isEmpty()
+                && SecurityUtils.getLoginUser().getUser().getRoles().get(0) != null)
+            {
+                roleId = SecurityUtils.getLoginUser().getUser().getRoles().get(0).getRoleId();
+            }
             //构建返回对象
             CompanyPersonalCenter personalCenter = new CompanyPersonalCenter();
 
             //获取当前登录用户
             SysUser sysUser = sysUserMapper.selectUserByUserName(SecurityUtils.getUsername());
+            if (sysUser == null)
+            {
+                throw new RuntimeException("用户信息不存在");
+            }
 
-            if(roleId == 100L){
+            if (roleId != null && roleId == 100L){
                 // 获取当前登录用户
                 String currentUserName = SecurityUtils.getUsername();
 
@@ -794,13 +806,14 @@ public class CgoCompanyUserInfoServiceImpl implements ICgoCompanyUserInfoService
                 personalCenter.setAvatar(sysUser.getAvatar());
                 personalCenter.setPhone(sysUser.getPhonenumber());
                 personalCenter.setUserName(sysUser.getNickName());
-                if(roleId == 1L || roleId == 2L){
+                if (roleId != null && (roleId == 1L || roleId == 2L)){
                     personalCenter.setCompanyName("beeker管理员");
-                }else if(roleId == 3L){
+                }else if (roleId != null && roleId == 3L){
                     personalCenter.setCompanyName("系统财务员");
+                }else if (roleId != null && roleId == 101L){
+                    personalCenter.setCompanyName("个人用户");
                 }else{
-                    logger.error("获取个人中心信息失败：角色ID不存在");
-                    return null;
+                    personalCenter.setCompanyName("个人用户");
                 }
                 return personalCenter;
             }
